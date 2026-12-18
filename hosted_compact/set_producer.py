@@ -1,5 +1,5 @@
-"""POFI Set Producer - compact Agentverse Hosted version. No API keys.
-Test (one track per line: name, BPM, energy 1-10, Camelot key):
+"""POFI Set Producer - compact Hosted version. No API keys.
+Test (name, BPM, energy, Camelot key per line):
 Acid Intro, 140, 5, 8A
 Melodic Breath, 138, 6, 8B
 Dry Hit, 145, 9, 9A
@@ -61,7 +61,7 @@ def set_producer(req):
     tracks = list(req.tracks)
     if not tracks:
         return SetResponse(orden=[], transiciones=[], duracion_total_min=0,
-                           avisos=["Sin tracks: envia al menos uno."])
+                           avisos=["No tracks: send at least one."])
     actual = min(tracks, key=lambda t: abs(t.energia - req.energia_inicial))
     orden, restantes = [actual], [t for t in tracks if t is not actual]
     transiciones, avisos, total = [], [], len(tracks)
@@ -72,22 +72,22 @@ def set_producer(req):
         score = round(puntaje(actual, sig, objetivo))
         notas = []
         if abs(actual.bpm - sig.bpm) <= 3:
-            notas.append(f"BPM casi clavado ({actual.bpm:g}->{sig.bpm:g}): mezcla larga")
+            notas.append(f"BPM locked in ({actual.bpm:g}->{sig.bpm:g}): long blend")
         elif abs(actual.bpm * 2 - sig.bpm) < 4 or abs(actual.bpm - sig.bpm * 2) < 4:
-            notas.append("doble/mitad de tempo: entra en el drop, no en el intro")
+            notas.append("double/half tempo: enter on the drop, not the intro")
         else:
-            notas.append(f"salto de BPM {actual.bpm:g}->{sig.bpm:g}: usa echo-out o corte en el drop")
+            notas.append(f"BPM jump {actual.bpm:g}->{sig.bpm:g}: use an echo-out or cut on the drop")
             if abs(actual.bpm - sig.bpm) > 12:
-                avisos.append(f"{actual.nombre} -> {sig.nombre}: salto de BPM grande, prepara transicion especial")
+                avisos.append(f"{actual.nombre} -> {sig.nombre}: big BPM jump, prepare a special transition")
         compat = compat_clave(actual.clave, sig.clave)
         if actual.clave and sig.clave:
-            notas.append(f"claves {actual.clave}->{sig.clave} compatibilidad {compat}/100")
+            notas.append(f"keys {actual.clave}->{sig.clave} compatibility {compat}/100")
             if compat < 40:
-                avisos.append(f"{actual.nombre} -> {sig.nombre}: claves que chocan, mezcla solo percusion")
+                avisos.append(f"{actual.nombre} -> {sig.nombre}: clashing keys, mix percussion only")
         if sig.energia > actual.energia:
-            notas.append(f"energia sube {actual.energia}->{sig.energia}")
+            notas.append(f"energy rises {actual.energia}->{sig.energia}")
         elif sig.energia < actual.energia:
-            notas.append(f"respiro de energia {actual.energia}->{sig.energia}")
+            notas.append(f"energy breather {actual.energia}->{sig.energia}")
         transiciones.append(Transicion(desde=actual.nombre, hacia=sig.nombre,
                                        nota="; ".join(notas), compatibilidad=score))
         orden.append(sig); restantes.remove(sig); actual = sig
@@ -99,7 +99,11 @@ def set_producer(req):
 def desde_texto(texto):
     texto = (texto or "").strip()
     if texto.startswith("{"):
-        req = SetRequest(**json.loads(texto))
+        data = json.loads(texto)
+        for tr in data.get("tracks", []) or []:
+            for en, es in (("name","nombre"),("energy","energia"),("key","clave")):
+                if en in tr and es not in tr: tr[es] = tr.pop(en)
+        req = SetRequest(**data)
     else:
         tracks = []
         for linea in texto.splitlines():
@@ -110,25 +114,24 @@ def desde_texto(texto):
                     clave=p[3] if len(p) > 3 else "",
                     duracion_seg=int(p[4]) if len(p) > 4 else 210))
         if not tracks:
-            return ("Enviame los tracks, uno por linea:\n"
-                    "Nombre, BPM, energia(1-10), claveCamelot\nEjemplo:\n"
-                    "Intro Acido, 140, 6, 8A\nGolpe Seco, 142, 9, 8A")
+            return ("Send me the tracks, one per line:\n"
+                    "Name, BPM, energy(1-10), Camelot key\nExample:\n"
+                    "Acid Intro, 140, 6, 8A\nDry Hit, 142, 9, 8A")
         req = SetRequest(tracks=tracks)
     r = set_producer(req)
-    out = [f"Orden del set ({r.duracion_total_min} min):"]
+    out = [f"Set order ({r.duracion_total_min} min):"]
     out += [f"{i+1}. {n}" for i, n in enumerate(r.orden)]
-    out.append("\nTransiciones:")
+    out.append("\nTransitions:")
     out += [f"- {t.desde} -> {t.hacia} [{t.compatibilidad}/100]: {t.nota}"
             for t in r.transiciones]
     if r.avisos:
-        out.append("\nAvisos:"); out += ["- " + a for a in r.avisos]
+        out.append("\nWarnings:"); out += ["- " + a for a in r.avisos]
     return "\n".join(out)
 
 agent = Agent(
     name="pofi-set-producer",
-    description="DJ set producer: orders tracks by BPM, energy arc and "
-        "Camelot key, with transition notes and clash warnings. Deterministic "
-        "local logic, no API keys. By Cyclone / DJ LOPZY.",
+    description="DJ set producer: orders tracks by BPM, energy and Camelot key, "
+        "with transition notes and clash warnings. No API keys. By Cyclone/DJ LOPZY.",
     metadata={"keywords": ["dj", "set producer", "track order", "bpm",
         "camelot", "energy arc", "mixing", "pofi"]})
 
@@ -141,7 +144,7 @@ async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
     try:
         respuesta = desde_texto(msg.text() or "")
     except Exception as e:
-        respuesta = f"No pude procesar eso ({e}). Formato: Nombre, BPM, energia, claveCamelot"
+        respuesta = f"I could not process that ({e}). Format: Name, BPM, energy, Camelot key"
     await ctx.send(sender, ChatMessage(
         timestamp=datetime.now(timezone.utc), msg_id=uuid4(),
         content=[TextContent(type="text", text=respuesta)]))

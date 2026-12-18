@@ -26,6 +26,14 @@ def _norm(texto: str) -> str:
     return "".join(c for c in texto if not unicodedata.combining(c)).strip()
 
 
+VIBE_EN = {"acido": "acid", "oscuro": "dark", "euforico": "euphoric",
+           "pesado": "heavy", "melodico": "melodic"}
+
+
+def _vibe_en(vibe: str) -> str:
+    return VIBE_EN.get(_norm(vibe), vibe)
+
+
 def _pick(semilla: str, opciones: list[str], n: int) -> list[str]:
     """Deterministic hash-based selection: stable across runs."""
     orden = sorted(
@@ -38,92 +46,92 @@ def _pick(semilla: str, opciones: list[str], n: int) -> list[str]:
 # ---------------------------------------------------------------- Trend Scout
 PERFILES = {
     "dubstep": dict(bpm="138-150", senales=[
-        "drops con silencio previo de 1 compás para que el golpe respire",
-        "sub-bass limpio en mono, el resto del espectro para la locución",
-        "fake drops: sube la tensión y corta a half-time",
-        "vocal chops cortos como percusión, no como melodía",
-        "segundo drop distinto del primero (switch-up) para no aburrir",
+        "drops with one bar of silence first so the hit can breathe",
+        "clean mono sub-bass, leaving the rest of the spectrum for the host",
+        "fake drops: build the tension, then cut to half-time",
+        "short vocal chops as percussion, not melody",
+        "a second drop that switches up from the first so it never gets boring",
     ], temas=[
-        "apertura cinematográfica -> primer drop sin aviso",
-        "bloque ácido: tres temas seguidos subiendo energía",
-        "respiro melódico a mitad de set y regreso al golpe",
-        "cierre con el tema más pesado guardado como sorpresa",
+        "cinematic opening -> first drop with no warning",
+        "acid block: three tracks in a row, energy rising",
+        "melodic breather mid-set, then back to the hit",
+        "close with the heaviest track kept as the surprise",
     ]),
     "uk garage": dict(bpm="130-136", senales=[
-        "shuffle y swing en hats, nada cuantizado a la fuerza",
-        "bassline que conversa con el kick, no que lo tapa",
-        "vocales soul cortadas en frases de 2 compases",
-        "percusión 2-step con espacios: el silencio también baila",
+        "shuffle and swing in the hats, nothing forced onto the grid",
+        "a bassline that talks with the kick instead of covering it",
+        "soul vocals chopped into two-bar phrases",
+        "2-step percussion with space: the silence dances too",
     ], temas=[
-        "arranque elegante de club, energía contenida",
-        "subida gradual hasta el bloque más bailable",
-        "cierre con clásico re-editado en clave garage",
+        "elegant club start, energy held back",
+        "gradual climb to the most danceable block",
+        "close with a classic re-edited in a garage key",
     ]),
     "bass house": dict(bpm="124-128", senales=[
-        "bajo rodante con sidechain marcado",
-        "drops cortos y repetibles para mezclar rápido",
-        "percusión house clásica con peso de festival",
+        "rolling bass with clear sidechain pumping",
+        "short, repeatable drops for fast mixing",
+        "classic house percussion with festival weight",
     ], temas=[
-        "warm-up groovy sin quemar los temas grandes",
-        "bloque central de máxima energía",
-        "salida con groove para enlazar al siguiente DJ",
+        "groovy warm-up without burning the big tracks",
+        "peak-energy middle block",
+        "groovy exit that hands off to the next DJ",
     ]),
     "trap": dict(bpm="140-160 (half-time 70-80)", senales=[
-        "808 afinado a la clave del tema, no solo golpe",
-        "hi-hats con rolls antes del drop",
-        "espacio para la voz: la locución entra en los huecos",
+        "808 tuned to the track key, not just a thump",
+        "hi-hat rolls right before the drop",
+        "room for the voice: the host lands in the gaps",
     ], temas=[
-        "intro de tensión lenta y primer drop seco",
-        "alternar temas vocales e instrumentales",
-        "cierre épico con cuerdas o coro",
+        "slow tension intro and a dry first drop",
+        "alternate vocal and instrumental tracks",
+        "epic close with strings or a choir",
     ]),
     "hyperpop": dict(bpm="140-170", senales=[
-        "síntesis brillante y saturada, estética de neón",
-        "cambios bruscos de energía como recurso, no error",
-        "vocales procesadas como instrumento principal",
+        "bright, saturated synths with a neon aesthetic",
+        "sudden energy shifts as a feature, not a mistake",
+        "processed vocals as the lead instrument",
     ], temas=[
-        "apertura caótica controlada",
-        "bloque de himnos cortos, mezcla cada 90 segundos",
-        "final eufórico sin bajar la energía",
+        "controlled chaotic opening",
+        "short-anthem block, mixing every 90 seconds",
+        "euphoric finish without dropping the energy",
     ]),
     "techno": dict(bpm="128-138", senales=[
-        "groove hipnótico: cambios pequeños, efecto grande",
-        "kick y bajo como una sola máquina",
-        "tensión larga antes de liberar",
+        "hypnotic groove: small changes, big effect",
+        "kick and bass moving as one machine",
+        "long tension before the release",
     ], temas=[
-        "construcción lenta de 15 minutos",
-        "pico sostenido sin drops obvios",
-        "aterrizaje progresivo",
+        "slow 15-minute build",
+        "sustained peak with no obvious drops",
+        "progressive landing",
     ]),
     "house": dict(bpm="122-126", senales=[
-        "piano o cuerdas disco sobre groove moderno",
-        "vocales diva en el estribillo, verso limpio",
-        "bajo funky que empuja sin saturar",
+        "disco piano or strings over a modern groove",
+        "diva vocals on the chorus, clean verses",
+        "funky bass that pushes without saturating",
     ], temas=[
-        "apertura soleada de tarde",
-        "bloque vocal de máxima conexión",
-        "cierre clásico que todos reconocen",
+        "sunny afternoon opening",
+        "peak vocal-connection block",
+        "classic closer everyone recognizes",
     ]),
 }
 PERFIL_DEFAULT = dict(bpm="124-140", senales=[
-    "contraste: alterna temas densos con temas con aire",
-    "guarda el tema más fuerte para el último tercio",
-    "cada transición debe contar algo: sube, baja o sorprende",
+    "contrast: alternate dense tracks with tracks that breathe",
+    "save the strongest track for the final third",
+    "every transition should say something: lift, drop, or surprise",
 ], temas=[
-    "apertura que presenta la vibe sin quemar cartuchos",
-    "desarrollo con subida de energía por bloques",
-    "cierre memorable con sorpresa protegida",
+    "opening that sets the vibe without burning your best cards",
+    "development with energy rising block by block",
+    "memorable close with the surprise protected",
 ])
 
 CIUDADES = {
-    "san francisco": "escena de club tech: mezcla precisa y sonido limpio ganan",
-    "los angeles": "energía de festival: drops grandes y visuales importan",
-    "miami": "groove latino y house con calor: la percusión manda",
-    "bogota": "público que conoce el underground: arriesga con edits propios",
-    "medellin": "techno y groove largo: paciencia en la construcción",
-    "ciudad de mexico": "mezcla de géneros sin miedo: el cambio brusco bien hecho se celebra",
-    "madrid": "club de madrugada: energía sostenida, pocos respiros",
-    "barcelona": "electrónica de autor: selección fina sobre volumen",
+    "san francisco": "tech club scene: precise mixing and clean sound win",
+    "los angeles": "festival energy: big drops and visuals matter",
+    "miami": "Latin groove and warm house: percussion leads",
+    "bogota": "a crowd that knows the underground: take risks with your own edits",
+    "medellin": "techno and long grooves: patience in the build",
+    "ciudad de mexico": "fearless genre mixing: a sharp turn done right gets celebrated",
+    "madrid": "late-night club: sustained energy, few breathers",
+    "barcelona": "authored electronic music: fine selection over volume",
 }
 
 
@@ -143,52 +151,53 @@ def trend_scout(req: TrendRequest) -> TrendResponse:
     for i in range(bloques):
         frac = i / max(1, bloques - 1)
         energia = round(5 + 4 * frac) if frac < 0.85 else 7
-        arco.append(f"bloque {i + 1}/{bloques}: energía objetivo {energia}/10")
+        arco.append(f"block {i + 1}/{bloques}: target energy {energia}/10")
     return TrendResponse(
         genero=req.genero,
         ciudad=req.ciudad,
-        vibe=req.vibe,
+        vibe=_vibe_en(req.vibe),
         bpm_recomendado=perfil["bpm"],
         senales=senales,
         temas_de_set=perfil["temas"],
         arco_de_energia=arco,
         busquedas_sugeridas=[
-            f"{req.genero} {req.vibe} edit {req.ciudad}",
+            f"{req.genero} {_vibe_en(req.vibe)} edit {req.ciudad}",
             f"{req.genero} unreleased dubplate set",
             f"{req.genero} {perfil['bpm']} BPM new releases",
         ],
-        nota="Señales heurísticas locales de cabina (sin datos en vivo ni API keys): "
-             "criterio de DJ codificado, no una medición de tendencias de internet.",
+        nota="Local booth heuristics (no live data, no API keys): "
+             "encoded DJ judgment, not a measurement of internet trends.",
     )
 
 
 # ------------------------------------------------------------------- Locutor
 # CYCLONE FM hard rule: NEVER reveal the next artist/track. It is a surprise.
 APERTURAS = [
-    "Estás en {contexto}, y lo que viene ahora no te lo voy a contar",
-    "Sube el volumen, porque en {contexto} la sorpresa se guarda hasta que suena",
-    "Esto es {contexto}: juguito de limón para los oídos",
-    "Atención, {ciudad}: en {contexto} viene algo más ácido que el limón por la mañana",
+    "You are locked into {contexto}, and I am not telling you what comes next",
+    "Turn it up, because on {contexto} the surprise stays locked until it drops",
+    "This is {contexto}: lemon juice for your ears",
+    "{ciudad}, listen up: {contexto} has something coming more acidic than lemon in the morning",
 ]
 MEDIOS = [
-    "quédate pendiente, que el golpe llega sin avisar",
-    "no te muevas de ahí, que lo próximo se siente en el pecho",
-    "la vibra está {vibe} y todavía falta lo mejor",
-    "respira, que la subida ya empezó y no piensa parar",
+    "stay locked in, because the hit lands with no warning",
+    "do not move, because what is next hits you in the chest",
+    "the vibe is {vibe} and the best part is still coming",
+    "take a breath, because the climb has started and it is not stopping",
 ]
 CIERRES = [
-    "Esto apenas calienta. Quédate.",
-    "Y eso que todavía no has escuchado nada.",
-    "La sorpresa sigue guardada. Tú solo baila.",
-    "Seguimos, que la noche es joven y el bajo también.",
+    "We are just warming up. Stay with us.",
+    "And you have not heard anything yet.",
+    "The surprise stays locked. You just dance.",
+    "We keep going, because the night is young and so is the bass.",
 ]
 
 
 def locutor(req: LocutorRequest) -> LocutorResponse:
     semilla = f"{req.contexto}|{req.vibe}|{req.energia}|{req.ciudad}"
+    contexto = req.contexto.replace("en vivo", "live")
     apertura = _pick(semilla + "a", APERTURAS, 1)[0].format(
-        contexto=req.contexto, ciudad=req.ciudad)
-    medio = _pick(semilla + "m", MEDIOS, 1)[0].format(vibe=req.vibe)
+        contexto=contexto, ciudad=req.ciudad)
+    medio = _pick(semilla + "m", MEDIOS, 1)[0].format(vibe=_vibe_en(req.vibe))
     cierre = _pick(semilla + "c", CIERRES, 1)[0]
     if req.energia >= 9:
         medio = medio.upper()
@@ -198,7 +207,7 @@ def locutor(req: LocutorRequest) -> LocutorResponse:
     for secreto in (req.artista_sorpresa, req.tema_sorpresa):
         if secreto and _norm(secreto) in _norm(texto):
             protegida = False
-            texto = re.sub(re.escape(secreto), "la sorpresa", texto, flags=re.I)
+            texto = re.sub(re.escape(secreto), "the surprise", texto, flags=re.I)
     palabras = len(texto.split())
     return LocutorResponse(
         locucion=texto,
@@ -241,7 +250,7 @@ def set_producer(req: SetRequest) -> SetResponse:
     tracks = list(req.tracks)
     if not tracks:
         return SetResponse(orden=[], transiciones=[], duracion_total_min=0,
-                           avisos=["Sin tracks: envía al menos uno."])
+                           avisos=["No tracks: send at least one."])
     # Opening: closest to the starting energy, without burning the peak.
     actual = min(tracks, key=lambda t: abs(t.energia - req.energia_inicial))
     orden = [actual]
@@ -256,22 +265,22 @@ def set_producer(req: SetRequest) -> SetResponse:
         score = round(_puntaje(actual, siguiente, objetivo))
         notas = []
         if abs(actual.bpm - siguiente.bpm) <= 3:
-            notas.append(f"BPM casi clavado ({actual.bpm:g}→{siguiente.bpm:g}): mezcla larga")
+            notas.append(f"BPM locked in ({actual.bpm:g}->{siguiente.bpm:g}): long blend")
         elif abs(actual.bpm * 2 - siguiente.bpm) < 4 or abs(actual.bpm - siguiente.bpm * 2) < 4:
-            notas.append("doble/mitad de tempo: entra en el drop, no en el intro")
+            notas.append("double/half tempo: enter on the drop, not the intro")
         else:
-            notas.append(f"salto de BPM {actual.bpm:g}→{siguiente.bpm:g}: usa echo-out o corte en el drop")
+            notas.append(f"BPM jump {actual.bpm:g}->{siguiente.bpm:g}: use an echo-out or cut on the drop")
             if abs(actual.bpm - siguiente.bpm) > 12:
-                avisos.append(f"{actual.nombre} → {siguiente.nombre}: salto de BPM grande, prepara transición especial")
+                avisos.append(f"{actual.nombre} → {siguiente.nombre}: big BPM jump, prepare a special transition")
         compat = _compat_clave(actual.clave, siguiente.clave)
         if actual.clave and siguiente.clave:
-            notas.append(f"claves {actual.clave}→{siguiente.clave} compatibilidad {compat}/100")
+            notas.append(f"keys {actual.clave}->{siguiente.clave} compatibility {compat}/100")
             if compat < 40:
-                avisos.append(f"{actual.nombre} → {siguiente.nombre}: claves que chocan, mezcla solo percusión")
+                avisos.append(f"{actual.nombre} → {siguiente.nombre}: clashing keys, mix percussion only")
         if siguiente.energia > actual.energia:
-            notas.append(f"energía sube {actual.energia}→{siguiente.energia}")
+            notas.append(f"energy rises {actual.energia}->{siguiente.energia}")
         elif siguiente.energia < actual.energia:
-            notas.append(f"respiro de energía {actual.energia}→{siguiente.energia}")
+            notas.append(f"energy breather {actual.energia}->{siguiente.energia}")
         transiciones.append(Transicion(
             desde=actual.nombre, hacia=siguiente.nombre,
             nota="; ".join(notas), compatibilidad=score))

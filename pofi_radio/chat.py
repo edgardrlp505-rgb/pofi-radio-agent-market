@@ -1,58 +1,101 @@
-"""Free-text parsing (ASI:One) -> models, and response formatting."""
+"""Free-text parsing (ASI:One) -> models, and response formatting.
+
+English prompts are first-class (genre/city/minutes, context/energy);
+the original Spanish keys (genero/ciudad/minutos, contexto/energia)
+still work. All replies are in English.
+"""
 from __future__ import annotations
 
 import json
 import re
+import unicodedata
 
 from .logic import locutor, set_producer, trend_scout
 from .models import LocutorRequest, SetRequest, Track, TrendRequest
 
 GENEROS = ["uk garage", "bass house", "dubstep", "hyperpop", "techno",
            "house", "trap", "drum and bass", "edm"]
-VIBES = ["ácido", "acido", "oscuro", "eufórico", "euforico", "chill",
-         "pesado", "melódico", "melodico", "festival", "underground"]
+VIBES = ["acid", "dark", "euphoric", "chill", "heavy", "melodic",
+         "festival", "underground",
+         # Spanish values still accepted, answered in English:
+         "ácido", "acido", "oscuro", "eufórico", "euforico",
+         "pesado", "melódico", "melodico"]
+ALIASES = {"genre": "genero", "city": "ciudad", "minutes": "minutos",
+           "context": "contexto", "energy": "energia",
+           "surprise_artist": "artista_sorpresa",
+           "surprise_track": "tema_sorpresa", "name": "nombre",
+           "key": "clave", "duration_sec": "duracion_seg",
+           "starting_energy": "energia_inicial", "peak_energy": "energia_pico"}
+ASKS_TO_REVEAL = ("reveal", "who is next", "who's next", "what song",
+                  "what track", "name the artist", "tell me the artist",
+                  "spoiler", "revela", "quien viene", "que tema",
+                  "que cancion", "nombre del artista")
+
+
+def _norm(texto: str) -> str:
+    texto = unicodedata.normalize("NFKD", texto.lower())
+    return "".join(c for c in texto if not unicodedata.combining(c))
 
 
 def _kv(texto: str) -> dict[str, str]:
-    return {k.strip().lower(): v.strip()
-            for k, v in re.findall(r"(\w+)\s*=\s*([^,;\n]+)", texto)}
+    kv = {k.strip().lower(): v.strip()
+          for k, v in re.findall(r"(\w+)\s*=\s*([^,;\n]+)", texto)}
+    for en, es in ALIASES.items():
+        if en in kv and es not in kv:
+            kv[es] = kv[en]
+    return kv
+
+
+def _json_req(texto: str, modelo):
+    data = json.loads(texto)
+    if isinstance(data, dict):
+        for en, es in ALIASES.items():
+            if en in data and es not in data:
+                data[es] = data.pop(en)
+        for track in data.get("tracks", []) or []:
+            if isinstance(track, dict):
+                for en, es in ALIASES.items():
+                    if en in track and es not in track:
+                        track[es] = track.pop(en)
+    return modelo(**data)
 
 
 def trend_desde_texto(texto: str) -> str:
     if texto.strip().startswith("{"):
-        req = TrendRequest(**json.loads(texto))
+        req = _json_req(texto, TrendRequest)
     else:
         kv = _kv(texto)
         bajo = texto.lower()
         genero = kv.get("genero") or next((g for g in GENEROS if g in bajo), "dubstep")
-        vibe = kv.get("vibe") or next((v for v in VIBES if v in bajo), "ácido")
-        minutos = int(kv.get("minutos", 60))
+        vibe = kv.get("vibe") or next((v for v in VIBES if v in bajo), "acid")
+        mins = re.search(r"(\d+)\s*(?:minutes?|mins?|minutos)", bajo)
+        minutos = int(kv.get("minutos") or (mins.group(1) if mins else 60))
         ciudad = kv.get("ciudad", "San Francisco")
-        m = re.search(r"\ben\s+([A-ZÁÉÍÓÚ][\wáéíóú]+(?:\s+[A-ZÁÉÍÓÚ][\wáéíóú]+)?)", texto)
+        m = re.search(r"\b(?:in|en)\s+([A-Z][\w]+(?:\s+[A-Z][\w]+)?)", texto)
         if m and "ciudad" not in kv:
             ciudad = m.group(1)
         req = TrendRequest(genero=genero, ciudad=ciudad, vibe=vibe, minutos=minutos)
     r = trend_scout(req)
     return (
-        f"🎧 Trend Scout — {r.genero} en {r.ciudad}, vibe {r.vibe}\n"
-        f"BPM recomendado: {r.bpm_recomendado}\n\nSeñales de cabina:\n"
+        f"🎧 Trend Scout — {r.genero} in {r.ciudad}, {r.vibe} vibe\n"
+        f"Recommended BPM: {r.bpm_recomendado}\n\nBooth signals:\n"
         + "\n".join(f"• {s}" for s in r.senales)
-        + "\n\nTemas de set:\n" + "\n".join(f"• {t}" for t in r.temas_de_set)
-        + "\n\nArco de energía:\n" + "\n".join(f"• {a}" for a in r.arco_de_energia)
-        + "\n\nBúsquedas sugeridas:\n" + "\n".join(f"• {b}" for b in r.busquedas_sugeridas)
+        + "\n\nSet themes:\n" + "\n".join(f"• {t}" for t in r.temas_de_set)
+        + "\n\nEnergy arc:\n" + "\n".join(f"• {a}" for a in r.arco_de_energia)
+        + "\n\nSuggested searches:\n" + "\n".join(f"• {b}" for b in r.busquedas_sugeridas)
         + f"\n\n{r.nota}"
     )
 
 
 def locutor_desde_texto(texto: str) -> str:
     if texto.strip().startswith("{"):
-        req = LocutorRequest(**json.loads(texto))
+        req = _json_req(texto, LocutorRequest)
     else:
         kv = _kv(texto)
         bajo = texto.lower()
-        vibe = kv.get("vibe") or next((v for v in VIBES if v in bajo), "ácido")
+        vibe = kv.get("vibe") or next((v for v in VIBES if v in bajo), "acid")
         req = LocutorRequest(
-            contexto=kv.get("contexto", "CYCLONE FM en vivo"),
+            contexto=kv.get("contexto", "CYCLONE FM live"),
             vibe=vibe,
             energia=int(kv.get("energia", 8)),
             ciudad=kv.get("ciudad", "San Francisco"),
@@ -60,14 +103,19 @@ def locutor_desde_texto(texto: str) -> str:
             tema_sorpresa=kv.get("tema_sorpresa", ""),
         )
     r = locutor(req)
-    return (f"🎙️ Locución ({r.duracion_estimada_seg}s aprox., sorpresa protegida: "
-            f"{'sí' if r.sorpresa_protegida else 'revisar'}):\n\n“{r.locucion}”")
+    aviso = ""
+    if any(p in _norm(texto) for p in ASKS_TO_REVEAL):
+        aviso = ("I never reveal the surprise: that is a CYCLONE FM rule. "
+                 "Here is your spoiler-free host script.\n\n")
+    return (f"{aviso}🎙️ Host script ({r.duracion_estimada_seg}s approx., "
+            f"surprise protected: {'yes' if r.sorpresa_protegida else 'check'}):"
+            f"\n\n“{r.locucion}”")
 
 
 def set_desde_texto(texto: str) -> str:
     texto = texto.strip()
     if texto.startswith("{"):
-        req = SetRequest(**json.loads(texto))
+        req = _json_req(texto, SetRequest)
     else:
         # Lines: name, BPM, energy, Camelot key[, duration_sec]
         tracks = []
@@ -81,17 +129,17 @@ def set_desde_texto(texto: str) -> str:
                     duracion_seg=int(partes[4]) if len(partes) > 4 else 210,
                 ))
         if not tracks:
-            return ("Envíame los tracks, uno por línea:\n"
-                    "Nombre, BPM, energía(1-10), claveCamelot\n"
-                    "Ejemplo:\nIntro Ácido, 140, 6, 8A\nGolpe Seco, 142, 9, 8A")
+            return ("Send me the tracks, one per line:\n"
+                    "Name, BPM, energy(1-10), Camelot key\n"
+                    "Example:\nAcid Intro, 140, 6, 8A\nDry Hit, 142, 9, 8A")
         req = SetRequest(tracks=tracks)
     r = set_producer(req)
-    salida = [f"🎚️ Orden del set ({r.duracion_total_min} min):"]
+    salida = [f"🎚️ Set order ({r.duracion_total_min} min):"]
     salida += [f"{i + 1}. {n}" for i, n in enumerate(r.orden)]
-    salida.append("\nTransiciones:")
+    salida.append("\nTransitions:")
     salida += [f"• {t.desde} → {t.hacia} [{t.compatibilidad}/100]: {t.nota}"
                for t in r.transiciones]
     if r.avisos:
-        salida.append("\n⚠️ Avisos:")
+        salida.append("\n⚠️ Warnings:")
         salida += [f"• {a}" for a in r.avisos]
     return "\n".join(salida)

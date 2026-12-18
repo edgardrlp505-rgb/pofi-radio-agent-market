@@ -8,7 +8,7 @@ from uagents import Field, Model  # uagents.Model/Field = Pydantic v1; do not mi
 class TrendRequest(Model):
     genero: str = Field(default="dubstep", description="Main genre of the set (field name: genero)")
     ciudad: str = Field(default="San Francisco", description="City / scene (field name: ciudad)")
-    vibe: str = Field(default="ácido", description="Desired vibe: acid, dark, euphoric, chill...")
+    vibe: str = Field(default="acid", description="Desired vibe: acid, dark, euphoric, chill...")
     minutos: int = Field(default=60, ge=10, le=480)
 
 
@@ -26,8 +26,8 @@ class TrendResponse(Model):
 
 # ---------- Locutor ----------
 class LocutorRequest(Model):
-    contexto: str = Field(default="CYCLONE FM en vivo", description="Show / moment (field name: contexto)")
-    vibe: str = Field(default="ácido")
+    contexto: str = Field(default="CYCLONE FM live", description="Show / moment (field name: contexto)")
+    vibe: str = Field(default="acid")
     energia: int = Field(default=8, ge=1, le=10)
     ciudad: str = Field(default="San Francisco")
     # Cyclone hard rule: the surprise is NEVER revealed. These fields only

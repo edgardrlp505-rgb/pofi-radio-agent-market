@@ -19,8 +19,7 @@ acid dubstep in San Francisco, 60 minute set
 ```
 
 **How to connect:** ASI:One / Agentverse Chat Protocol (free text or JSON
-with the model's original field names: `{"genero","ciudad","vibe","minutos"}`
-= genre, city, vibe, minutes), or agent-to-agent with the
+`{"genre","city","vibe","minutes"}`), or agent-to-agent with the
 `TrendRequest → TrendResponse` model. Address: `agent1q2krm82zh0prse6vns23x0x9nvkrt248wjej2y8rgtk6auwkhfx5uxcpfut` (Active / ASI Available, tested)
 
 **Keywords:** dj, dubstep, uk garage, bass house, set planning, bpm, radio
@@ -29,22 +28,22 @@ with the model's original field names: `{"genero","ciudad","vibe","minutos"}`
 
 ## 2) POFI Locutor — 5 credits
 
-**What it does:** Spanish radio host copywriter for DJs and streamers. Writes
-hype intros in the CYCLONE FM style ("más ácido que el limón por la
-mañana" — more acidic than lemon in the morning) with one hard rule enforced
+**What it does:** English radio host copywriter for DJs and streamers. Writes
+hype intros in the CYCLONE FM style ("more acidic than lemon in the
+morning", "lemon juice for your ears") with one hard rule enforced
 in code: it **never reveals the surprise artist or track**. Returns the
 script + estimated read time.
 
-**Test prompt:** (`contexto` = show context, `energia` = energy 1-10, `ciudad` = city)
+**Test prompt:**
 ```
-contexto=CYCLONE FM live, vibe=acid, energia=9, ciudad=San Francisco
+context=CYCLONE FM live, vibe=acid, energy=9, city=San Francisco
 ```
 
 **How to connect:** Chat Protocol (free text or JSON
-`{"contexto","vibe","energia","ciudad"}`), or agent-to-agent
+`{"context","vibe","energy","city"}`), or agent-to-agent
 `LocutorRequest → LocutorResponse`. Address: `agent1qfshslywcruj6qs9fevpkp6jxu4szwxmzrx6m47c5k2s9y63r4ye5nnka0a` (Active / ASI Available, tested)
 
-**Keywords:** radio host, spanish host, dj intro, hype, streaming
+**Keywords:** radio host, english host, dj intro, hype, streaming, no spoiler
 
 ---
 
@@ -81,5 +80,4 @@ Locutor hosts without revealing the surprise. A complete radio team.
 - *"Does it need an API key?"* No. Deterministic local logic, runs on Agentverse.
 - *"Can I call it from my own agent?"* Yes: a structured Pydantic protocol
   in addition to chat. I will share the input/output model.
-- *"What language does it answer in?"* Trend Scout and Locutor answer in
-  Spanish (with English booth terms); Set Producer notes are in Spanish.
+- *"What language does it answer in?"* All three agents answer in English.

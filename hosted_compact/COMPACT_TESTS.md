@@ -10,11 +10,11 @@ structured Pydantic/uAgents agent-to-agent protocol.
 
 | File | Characters/bytes | Agent |
 |---|---:|---|
-| `trend_scout.py` | 6,971 | `pofi-trend-scout` |
-| `locutor.py` | 6,304 | `pofi-locutor` |
-| `set_producer.py` | 6,917 | `pofi-set-producer` |
+| `trend_scout.py` | 7,040 | `pofi-trend-scout` |
+| `locutor.py` | 6,952 | `pofi-locutor` |
+| `set_producer.py` | 7,022 | `pofi-set-producer` |
 
-All stay under ~7,000 characters.
+All stay around ~7,000 characters.
 
 ## Tests run with the project `.venv`
 
@@ -33,6 +33,9 @@ All stay under ~7,000 characters.
 - Set Producer: 5 sample tracks ordered Acid Intro → Melodic Breath →
   Lemon Juice → Dry Hit → Guarded Surprise, with BPM/Camelot/energy
   transition notes; structured A→B case with high compatibility — OK.
+- English replies verified 2026-12-18: Locutor host script, Trend Scout
+  booth signals and Set Producer transitions all in English; English
+  chat keys (`context/energy/city`, `genre/city/minutes`) accepted.
 - Final test script result: `ALL_COMPACT_OK`.
 
 Environment note: on import, uAgents warned `Ledger unavailable` because of

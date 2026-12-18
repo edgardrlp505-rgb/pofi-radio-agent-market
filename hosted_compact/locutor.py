@@ -1,7 +1,8 @@
 """POFI Locutor - compact Agentverse Hosted version. No API keys.
 CYCLONE FM HARD RULE: never reveals the surprise artist/track, even if asked.
-Test (contexto=show context, energia=energy, ciudad=city):
-contexto=CYCLONE FM live, vibe=acid, energia=9, ciudad=San Francisco
+Test:
+context=CYCLONE FM live, vibe=acid, energy=9, city=San Francisco
+(Legacy keys contexto/energia/ciudad also work.)
 By Cyclone / DJ LOPZY."""
 import hashlib, json, re, unicodedata
 from datetime import datetime, timezone
@@ -11,8 +12,8 @@ from uagents_core.contrib.protocols.chat import (
     ChatAcknowledgement, ChatMessage, TextContent, chat_protocol_spec)
 
 class LocutorRequest(Model):
-    contexto: str = Field(default="CYCLONE FM en vivo")
-    vibe: str = Field(default="acido")
+    contexto: str = Field(default="CYCLONE FM live")
+    vibe: str = Field(default="acid")
     energia: int = Field(default=8, ge=1, le=10)
     ciudad: str = Field(default="San Francisco")
     # Only to verify they do NOT appear; never included in the output.
@@ -33,34 +34,34 @@ def pick(seed, opts):
         f"{seed}|{o}".encode()).hexdigest())[0]
 
 APERTURAS = [
- "Estas en {contexto}, y lo que viene ahora no te lo voy a contar",
- "Sube el volumen, porque en {contexto} la sorpresa se guarda hasta que suena",
- "Esto es {contexto}: juguito de limon para los oidos",
- "Atencion, {ciudad}: en {contexto} viene algo mas acido que el limon por la manana"]
+ "You are locked into {contexto}, and I am not telling you what comes next",
+ "Turn it up, because on {contexto} the surprise stays locked until it drops",
+ "This is {contexto}: lemon juice for your ears",
+ "{ciudad}, listen up: {contexto} has something coming more acidic than lemon in the morning"]
 MEDIOS = [
- "quedate pendiente, que el golpe llega sin avisar",
- "no te muevas de ahi, que lo proximo se siente en el pecho",
- "la vibra esta {vibe} y todavia falta lo mejor",
- "respira, que la subida ya empezo y no piensa parar"]
+ "stay locked in, because the hit lands with no warning",
+ "do not move, because what is next hits you in the chest",
+ "the vibe is {vibe} and the best part is still coming",
+ "take a breath, because the climb has started and it is not stopping"]
 CIERRES = [
- "Esto apenas calienta. Quedate.",
- "Y eso que todavia no has escuchado nada.",
- "La sorpresa sigue guardada. Tu solo baila.",
- "Seguimos, que la noche es joven y el bajo tambien."]
+ "We are just warming up. Stay with us.",
+ "And you have not heard anything yet.",
+ "The surprise stays locked. You just dance.",
+ "We keep going, because the night is young and so is the bass."]
 
 def _limpio(valor, secretos, reemplazo):
     """Strip any secret hidden inside a visible field."""
     texto = str(valor or reemplazo)
     for s in secretos:
         if s and norm(s) in norm(texto):
-            texto = re.sub(re.escape(s), "la sorpresa", texto, flags=re.I)
+            texto = re.sub(re.escape(s), "the surprise", texto, flags=re.I)
     return texto
 
 def locutor(req):
     secretos = [s for s in (req.artista_sorpresa, req.tema_sorpresa) if s]
-    contexto = _limpio(req.contexto, secretos, "CYCLONE FM en vivo")
-    ciudad = _limpio(req.ciudad, secretos, "tu ciudad")
-    vibe = _limpio(req.vibe, secretos, "acido")
+    contexto = _limpio(str(req.contexto).replace("en vivo", "live"), secretos, "CYCLONE FM live")
+    ciudad = _limpio(req.ciudad, secretos, "your city")
+    vibe = _limpio({"acido":"acid","oscuro":"dark","euforico":"euphoric","pesado":"heavy","melodico":"melodic"}.get(norm(req.vibe), req.vibe), secretos, "acid")
     seed = f"{contexto}|{vibe}|{req.energia}|{ciudad}"
     apertura = pick(seed + "a", APERTURAS).format(contexto=contexto, ciudad=ciudad)
     medio = pick(seed + "m", MEDIOS).format(vibe=vibe)
@@ -70,14 +71,14 @@ def locutor(req):
     # Final word-by-word check: the surprise never gets out.
     for s in secretos:
         if norm(s) in norm(texto):
-            texto = re.sub(re.escape(s), "la sorpresa", texto, flags=re.I)
+            texto = re.sub(re.escape(s), "the surprise", texto, flags=re.I)
     protegida = all(norm(s) not in norm(texto) for s in secretos)
     return LocutorResponse(
         locucion=texto, sorpresa_protegida=protegida,
         duracion_estimada_seg=max(4, round(len(texto.split()) / 2.6)))
 
-VIBES = ["acido", "oscuro", "euforico", "chill", "pesado", "melodico",
-         "festival", "underground"]
+VIBES = ["acid", "dark", "euphoric", "chill", "heavy", "melodic",
+         "festival", "underground", "acido", "oscuro", "pesado"]
 PIDE_REVELAR = ("revela", "quien viene", "que tema", "que cancion",
                 "nombre del artista", "dime el artista", "spoiler",
                 "sorpresa es", "reveal", "who is next", "what song")
@@ -85,14 +86,21 @@ PIDE_REVELAR = ("revela", "quien viene", "que tema", "que cancion",
 def desde_texto(texto):
     texto = (texto or "").strip()
     if texto.startswith("{"):
-        req = LocutorRequest(**json.loads(texto))
+        data = json.loads(texto)
+        for en, es in (("context","contexto"),("energy","energia"),("city","ciudad")):
+            if en in data and es not in data: data[es] = data.pop(en)
+        req = LocutorRequest(**data)
     else:
         kv = {k.strip().lower(): v.strip() for k, v in
               re.findall(r"(\w+)\s*=\s*([^,;\n]+)", texto)}
+        for en, es in (("context","contexto"),("energy","energia"),
+                       ("city","ciudad"),("surprise_artist","artista_sorpresa"),
+                       ("surprise_track","tema_sorpresa")):
+            if en in kv and es not in kv: kv[es] = kv[en]
         bajo = norm(texto)
         req = LocutorRequest(
-            contexto=kv.get("contexto", "CYCLONE FM en vivo"),
-            vibe=kv.get("vibe") or next((v for v in VIBES if v in bajo), "acido"),
+            contexto=kv.get("contexto", "CYCLONE FM live"),
+            vibe=kv.get("vibe") or next((v for v in VIBES if v in bajo), "acid"),
             energia=int(kv.get("energia", 8)),
             ciudad=kv.get("ciudad", "San Francisco"),
             artista_sorpresa=kv.get("artista_sorpresa", ""),
@@ -100,19 +108,19 @@ def desde_texto(texto):
     r = locutor(req)
     aviso = ""
     if any(p in norm(texto) for p in PIDE_REVELAR):
-        aviso = ("No revelo la sorpresa: es regla de CYCLONE FM. "
-                 "Te dejo la locucion sin spoiler.\n\n")
-    return (f"{aviso}Locucion ({r.duracion_estimada_seg}s aprox., sorpresa "
-            f"protegida: {'si' if r.sorpresa_protegida else 'revisar'}):\n\n"
+        aviso = ("I never reveal the surprise: that is a CYCLONE FM rule. "
+                 "Here is your spoiler-free host script.\n\n")
+    return (f"{aviso}Host script ({r.duracion_estimada_seg}s approx., surprise "
+            f"protected: {'yes' if r.sorpresa_protegida else 'check'}):\n\n"
             f'"{r.locucion}"')
 
 agent = Agent(
     name="pofi-locutor",
-    description="Spanish radio host copywriter for DJs: hype intros that NEVER "
+    description="English radio host copywriter for DJs: hype intros that NEVER "
         "reveal the surprise artist or track, even if asked. Deterministic "
         "local logic, no API keys. By Cyclone / DJ LOPZY (CYCLONE FM).",
-    metadata={"keywords": ["radio host", "spanish host", "dj", "hype intro",
-        "no spoiler", "spanish", "cyclone fm", "pofi"]})
+    metadata={"keywords": ["radio host", "english host", "dj", "hype intro",
+        "no spoiler", "cyclone fm", "pofi"]})
 
 chat = Protocol(spec=chat_protocol_spec)
 
@@ -123,8 +131,8 @@ async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
     try:
         respuesta = desde_texto(msg.text() or "")
     except Exception as e:
-        respuesta = (f"No pude procesar eso ({e}). Prueba: contexto=CYCLONE FM "
-                     "en vivo, vibe=acido, energia=9, ciudad=San Francisco")
+        respuesta = (f"I could not process that ({e}). Try: context=CYCLONE FM "
+                     "live, vibe=acid, energy=9, city=San Francisco")
     await ctx.send(sender, ChatMessage(
         timestamp=datetime.now(timezone.utc), msg_id=uuid4(),
         content=[TextContent(type="text", text=respuesta)]))

@@ -1,5 +1,4 @@
-"""POFI Trend Scout - compact Agentverse Hosted version. No API keys.
-By Cyclone / DJ LOPZY (POFI / CYCLONE FM)."""
+"""POFI Trend Scout - compact Hosted version. No API keys. By Cyclone/DJ LOPZY."""
 import hashlib, json, re, unicodedata
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -10,7 +9,7 @@ from uagents_core.contrib.protocols.chat import (
 class TrendRequest(Model):
     genero: str = Field(default="dubstep")
     ciudad: str = Field(default="San Francisco")
-    vibe: str = Field(default="acido")
+    vibe: str = Field(default="acid")
     minutos: int = Field(default=60, ge=10, le=480)
 
 class TrendResponse(Model):
@@ -28,15 +27,15 @@ def pick(seed, opts, n):
 
 # genre: bpm|signals separated by ;|themes separated by ;
 RAW = {
-"dubstep":"138-150|drops con silencio previo;sub-bass en mono, resto para locucion;fake drops: tension y corte a half-time;vocal chops cortos como percusion;segundo drop distinto (switch-up)|apertura -> primer drop sin aviso;bloque acido subiendo energia;respiro melodico y regreso;cierre sorpresa con el tema pesado",
-"uk garage":"130-136|shuffle y swing en hats;bassline que conversa con el kick;vocales soul en frases de 2 compases;2-step con espacios: el silencio baila|arranque elegante contenido;subida al bloque bailable;cierre con clasico re-editado garage",
-"bass house":"124-128|bajo rodante con sidechain marcado;drops cortos para mezclar rapido;percusion house con peso de festival|warm-up groovy;bloque central de maxima energia;salida groove para siguiente DJ",
-"trap":"140-160 (half-time 70-80)|808 afinado a la clave;hi-hats con rolls antes del drop;espacio para la voz en los huecos|intro de tension y primer drop seco;alternar vocales e instrumentales;cierre epico con cuerdas o coro",
-"hyperpop":"140-170|sintesis brillante y saturada, neon;cambios bruscos de energia como recurso;vocales procesadas como instrumento|apertura caotica controlada;himnos cortos, mezcla cada 90s;final euforico sin bajar energia",
-"techno":"128-138|groove hipnotico: cambios pequenos, efecto grande;kick y bajo como una maquina;tension larga antes de liberar|construccion lenta de 15 minutos;pico sostenido sin drops obvios;aterrizaje progresivo",
-"house":"122-126|piano o cuerdas disco sobre groove moderno;vocales diva en el estribillo;bajo funky que empuja sin saturar|apertura soleada de tarde;bloque vocal de maxima conexion;cierre clasico reconocible"}
-DEFAULT = "124-140|contraste denso/con aire;tema fuerte al ultimo tercio;transiciones que cuentan algo|apertura que presenta la vibe;desarrollo subiendo energia por bloques;cierre memorable con sorpresa protegida"
-CITIES={"san francisco":"club tech: mezcla precisa","miami":"groove latino: percusion manda","bogota":"underground: edits propios","medellin":"groove largo y paciencia","madrid":"energia sostenida"}
+"dubstep":"138-150|drops after one silent bar;clean mono sub-bass, room for host;fake drops into half-time;vocal chops as percussion;second-drop switch-up|cinematic opening, drop with no warning;acid block rising;melodic breather, back to the hit;heaviest track kept as surprise",
+"uk garage":"130-136|shuffle/swing hats;bassline talks with kick;soul vocals, two-bar phrases;2-step space: silence dances|elegant start, energy held;climb to danceable block;garage re-edit closer",
+"bass house":"124-128|rolling sidechain bass;short drops, fast mixing;house percussion, festival weight|groovy warm-up;peak middle block;groovy exit",
+"trap":"140-160 (half-time 70-80)|808 tuned to key;hi-hat rolls pre-drop;room for voice in gaps|tension intro, dry drop;alternate vocal/instrumental;epic string/choir close",
+"hyperpop":"140-170|bright neon synths;sudden energy shifts as feature;processed vocals lead|controlled chaos opening;short anthems every 90s;euphoric finish",
+"techno":"128-138|hypnotic groove, small changes;kick+bass as one machine;long tension, late release|slow 15-min build;sustained peak;progressive landing",
+"house":"122-126|disco piano/strings, modern groove;diva chorus vocals;funky pushing bass|sunny opening;peak vocal block;classic closer"}
+DEFAULT = "124-140|contrast dense/breathing tracks;strongest track last third;transitions lift, drop, surprise|vibe-setting opening;energy rising by blocks;memorable protected-surprise close"
+CITIES={"san francisco":"tech club scene: precise mixing wins","miami":"Latin groove: percussion leads","bogota":"underground crowd: your own edits","medellin":"long grooves and patience","madrid":"sustained late-night energy","los angeles":"festival energy: big drops"}
 
 def trend_scout(req):
     g = norm(req.genero)
@@ -48,45 +47,51 @@ def trend_scout(req):
     if norm(req.ciudad) in CITIES:
         out.append(f"{req.ciudad}: {CITIES[norm(req.ciudad)]}")
     bloques = max(3, req.minutos // 15)
-    arco = [f"bloque {i+1}/{bloques}: energia objetivo "
+    arco = [f"block {i+1}/{bloques}: target energy "
             f"{round(5+4*(i/max(1,bloques-1))) if i/max(1,bloques-1)<.85 else 7}/10"
             for i in range(bloques)]
     return TrendResponse(genero=req.genero, ciudad=req.ciudad, vibe=req.vibe,
         bpm_recomendado=bpm, senales=out, temas_de_set=temas.split(";"),
         arco_de_energia=arco,
         busquedas_sugeridas=[f"{req.genero} {req.vibe} edit {req.ciudad}",f"{req.genero} {bpm} BPM new releases"],
-        nota="Heuristica local, sin API keys.")
+        nota="Local booth heuristics, no live data or API keys.")
 
-VIBES = ["acido","oscuro","euforico","chill","pesado","melodico","festival","underground"]
+VIBES = ["acid","dark","euphoric","chill","heavy","melodic","festival","underground","acido","oscuro","pesado"]
 
 def desde_texto(texto):
     texto = (texto or "").strip()
     if texto.startswith("{"):
-        req = TrendRequest(**json.loads(texto))
+        data = json.loads(texto)
+        for en, es in (("genre","genero"),("city","ciudad"),("minutes","minutos")):
+            if en in data and es not in data: data[es] = data.pop(en)
+        req = TrendRequest(**data)
     else:
         kv = {k.strip().lower(): v.strip() for k, v in
               re.findall(r"(\w+)\s*=\s*([^,;\n]+)", texto)}
+        for en, es in (("genre","genero"),("city","ciudad"),("minutes","minutos")):
+            if en in kv and es not in kv: kv[es] = kv[en]
         bajo = norm(texto)
         ciudad = kv.get("ciudad", "San Francisco")
-        m = re.search(r"\ben\s+([A-Z][\w]+(?:\s+[A-Z][\w]+)?)", texto)
+        m = re.search(r"\b(?:in|en)\s+([A-Z][\w]+(?:\s+[A-Z][\w]+)?)", texto)
         if m and "ciudad" not in kv: ciudad = m.group(1)
-        mins = re.search(r"(\d+)\s*(?:min|minutos)", bajo)
+        mins = re.search(r"(\d+)\s*(?:minutes?|mins?|minutos)", bajo)
         req = TrendRequest(
             genero=kv.get("genero") or next((x for x in RAW if x in bajo), "dubstep"),
             ciudad=ciudad,
-            vibe=kv.get("vibe") or next((x for x in VIBES if x in bajo), "acido"),
+            vibe=kv.get("vibe") or next((x for x in VIBES if x in bajo), "acid"),
             minutos=int(kv.get("minutos") or (mins.group(1) if mins else 60)))
     r = trend_scout(req)
-    return (f"Trend Scout - {r.genero} en {r.ciudad}, vibe {r.vibe}\n"
-        f"BPM recomendado: {r.bpm_recomendado}\n\nSenales de cabina:\n"
+    vibe_en = {"acido":"acid","oscuro":"dark","pesado":"heavy"}.get(norm(r.vibe), r.vibe)
+    return (f"Trend Scout - {r.genero} in {r.ciudad}, {vibe_en} vibe\n"
+        f"Recommended BPM: {r.bpm_recomendado}\n\nBooth signals:\n"
         + "\n".join("- "+s for s in r.senales)
-        + "\n\nTemas de set:\n" + "\n".join("- "+t for t in r.temas_de_set)
-        + "\n\nArco de energia:\n" + "\n".join("- "+a for a in r.arco_de_energia)
-        + "\n\nBusquedas sugeridas:\n" + "\n".join("- "+b for b in r.busquedas_sugeridas)
+        + "\n\nSet themes:\n" + "\n".join("- "+t for t in r.temas_de_set)
+        + "\n\nEnergy arc:\n" + "\n".join("- "+a for a in r.arco_de_energia)
+        + "\n\nSuggested searches:\n" + "\n".join("- "+b for b in r.busquedas_sugeridas)
         + f"\n\n{r.nota}")
 
 agent = Agent(name="pofi-trend-scout",
-    description="DJ trend scout: genre/city/vibe in; booth signals, set themes, BPM and energy arc out. No API keys. By Cyclone/DJ LOPZY.",
+    description="DJ trend scout: genre/city/vibe in; booth signals, themes, BPM, energy arc out. No API keys. By Cyclone/DJ LOPZY.",
     metadata={"keywords":["dj","music","trend scout","set planning","dubstep",
         "bpm","pofi","cyclone fm"]})
 chat = Protocol(spec=chat_protocol_spec)
@@ -97,7 +102,7 @@ async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
         timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))
     try: respuesta = desde_texto(msg.text() or "")
     except Exception as e:
-        respuesta = f"Error ({e}). Prueba: dubstep acido en San Francisco"
+        respuesta = f"Error ({e}). Try: acid dubstep in San Francisco, 60 minute set"
     await ctx.send(sender, ChatMessage(timestamp=datetime.now(timezone.utc),
         msg_id=uuid4(), content=[TextContent(type="text", text=respuesta)]))
 

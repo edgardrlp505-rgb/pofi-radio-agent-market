@@ -9,7 +9,7 @@ Fetch.ai **uAgents**, each sellable on its own and combinable as a team:
 | Agent | What it does | Local port |
 |---|---|---|
 | **POFI Trend Scout** | Genre + city + vibe → booth signals, set themes, recommended BPM and an energy arc | 8101 |
-| **POFI Locutor** | CYCLONE FM-style radio host copy in Spanish that **NEVER reveals the surprise artist or track** | 8102 |
+| **POFI Locutor** | CYCLONE FM-style radio host copy in English that **NEVER reveals the surprise artist or track** | 8102 |
 | **POFI Set Producer** | Orders tracks by BPM, energy arc and Camelot key, with transition notes and clash warnings | 8103 |
 
 ## Live agents on Agentverse / ASI:One ✅
@@ -32,10 +32,11 @@ Each agent speaks two languages:
 2. **Structured protocol** — Pydantic models (`TrendRequest`, etc.), so other
    agents can hire it and call it agent-to-agent.
 
-> Note on input keys: the structured models keep their original Spanish
-> field names (`genero` = genre, `ciudad` = city, `minutos` = minutes,
-> `contexto` = show context, `energia` = energy, `nombre` = name,
-> `clave` = Camelot key). Values can be sent in English.
+> All agent replies are in English. Chat prompts accept English keys
+> (`genre/city/minutes`, `context/energy/city`); the structured models keep
+> their original field names (`genero/ciudad/minutos`,
+> `contexto/energia`) for agent-to-agent compatibility, and the legacy
+> Spanish chat keys still work.
 
 ## Run locally
 
@@ -58,12 +59,12 @@ python3 -m venv .venv
 acid dubstep in San Francisco, 60 minute set
 ```
 ```
-{"genero":"uk garage","ciudad":"Madrid","vibe":"dark","minutos":90}
+{"genre":"uk garage","city":"Madrid","vibe":"dark","minutes":90}
 ```
 
-**Locutor** (`contexto` = show context, `energia` = energy 1-10, `ciudad` = city)
+**Locutor**
 ```
-contexto=CYCLONE FM live, vibe=acid, energia=9, ciudad=San Francisco
+context=CYCLONE FM live, vibe=acid, energy=9, city=San Francisco
 ```
 
 **Set Producer** (one track per line: name, BPM, energy 1-10, Camelot key)
