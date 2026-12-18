@@ -1,4 +1,4 @@
-"""Corre los 3 agentes juntos (Bureau) para demo local / marketplace."""
+"""Run all 3 agents together (Bureau) for the local demo / marketplace."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from uagents import Bureau

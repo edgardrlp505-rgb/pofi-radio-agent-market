@@ -1,4 +1,4 @@
-"""Parseo de texto libre (ASI:One) -> modelos, y formato de respuestas."""
+"""Free-text parsing (ASI:One) -> models, and response formatting."""
 from __future__ import annotations
 
 import json
@@ -69,7 +69,7 @@ def set_desde_texto(texto: str) -> str:
     if texto.startswith("{"):
         req = SetRequest(**json.loads(texto))
     else:
-        # Líneas: Nombre, BPM, energía, claveCamelot[, duración_seg]
+        # Lines: name, BPM, energy, Camelot key[, duration_sec]
         tracks = []
         for linea in texto.splitlines():
             partes = [p.strip() for p in linea.split(",")]

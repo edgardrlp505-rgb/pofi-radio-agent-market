@@ -1,4 +1,4 @@
-"""POFI Set Producer — ordena tracks por BPM/energía/clave Camelot."""
+"""POFI Set Producer — orders tracks by BPM/energy/Camelot key."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pofi_radio.chat import set_desde_texto

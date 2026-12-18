@@ -1,7 +1,7 @@
-"""Demo de 60 segundos: los 3 agentes encadenados como en el proyecto final.
+"""60-second demo: the 3 agents chained as in the final project.
 
-Trend Scout (señales) -> Set Producer (orden) -> Locutor (presentación
-sin revelar la sorpresa). Sin red, sin API keys.
+Trend Scout (signals) -> Set Producer (order) -> Locutor (hosting
+without revealing the surprise). No network, no API keys.
 """
 import os
 import sys
@@ -22,6 +22,6 @@ print(set_desde_texto(
     "Sorpresa Guardada, 150, 10, 8A, 200\n"
     "Respiro Melódico, 138, 6, 8B, 220"))
 print("=" * 70)
-print("3) LOCUTOR (la sorpresa NO se revela)")
+print("3) LOCUTOR (the surprise is NOT revealed)")
 print(locutor_desde_texto(
     "contexto=CYCLONE FM en vivo, vibe=ácido, energia=9, ciudad=San Francisco"))

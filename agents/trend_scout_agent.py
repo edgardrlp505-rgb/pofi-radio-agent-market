@@ -1,4 +1,4 @@
-"""POFI Trend Scout — señales y temas de set por género/ciudad/vibe."""
+"""POFI Trend Scout — booth signals and set themes by genre/city/vibe."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pofi_radio.chat import trend_desde_texto

@@ -1,18 +1,18 @@
-"""POFI Radio Agent Market — locutor_agent (versión hosted, un solo archivo).
-Pegar completo en Agentverse > Launch an Agent > Create an Agent (Blank).
-Sin API keys. Autor: Cyclone / DJ LOPZY (POFI / CYCLONE FM).
+"""POFI Radio Agent Market — locutor_agent (hosted version, single file).
+Paste the whole file into Agentverse > Launch an Agent > Create an Agent (Blank).
+No API keys. By Cyclone / DJ LOPZY (POFI / CYCLONE FM).
 """
 import os
 os.environ.setdefault("POFI_HOSTED", "1")
 
-from uagents import Field, Model  # uagents.Model/Field = Pydantic v1; no mezclar con v2
+from uagents import Field, Model  # uagents.Model/Field = Pydantic v1; do not mix with v2
 
 
 # ---------- Trend Scout ----------
 class TrendRequest(Model):
-    genero: str = Field(default="dubstep", description="Género principal del set")
-    ciudad: str = Field(default="San Francisco", description="Ciudad / escena")
-    vibe: str = Field(default="ácido", description="Vibe buscada: ácido, oscuro, eufórico, chill...")
+    genero: str = Field(default="dubstep", description="Main genre of the set (field name: genero)")
+    ciudad: str = Field(default="San Francisco", description="City / scene (field name: ciudad)")
+    vibe: str = Field(default="ácido", description="Desired vibe: acid, dark, euphoric, chill...")
     minutos: int = Field(default=60, ge=10, le=480)
 
 
@@ -30,12 +30,12 @@ class TrendResponse(Model):
 
 # ---------- Locutor ----------
 class LocutorRequest(Model):
-    contexto: str = Field(default="CYCLONE FM en vivo", description="Programa / momento")
+    contexto: str = Field(default="CYCLONE FM en vivo", description="Show / moment (field name: contexto)")
     vibe: str = Field(default="ácido")
     energia: int = Field(default=8, ge=1, le=10)
     ciudad: str = Field(default="San Francisco")
-    # Regla dura de Cyclone: la sorpresa NUNCA se revela. Estos campos solo
-    # sirven para verificar que NO aparecen en la locución generada.
+    # Cyclone hard rule: the surprise is NEVER revealed. These fields only
+    # exist to verify they do NOT appear in the generated host script.
     artista_sorpresa: str = ""
     tema_sorpresa: str = ""
 
@@ -51,7 +51,7 @@ class Track(Model):
     nombre: str
     bpm: float = Field(gt=40, lt=260)
     energia: int = Field(ge=1, le=10)
-    clave: str = Field(default="", description="Clave Camelot, ej. 8A, 11B")
+    clave: str = Field(default="", description="Camelot key, e.g. 8A, 11B (field name: clave)")
     duracion_seg: int = Field(default=210, gt=0)
 
 
@@ -87,7 +87,7 @@ def _norm(texto: str) -> str:
 
 
 def _pick(semilla: str, opciones: list[str], n: int) -> list[str]:
-    """Selección determinista por hash: estable entre ejecuciones."""
+    """Deterministic hash-based selection: stable across runs."""
     orden = sorted(
         opciones,
         key=lambda o: hashlib.sha256(f"{semilla}|{o}".encode()).hexdigest(),
@@ -223,7 +223,7 @@ def trend_scout(req: TrendRequest) -> TrendResponse:
 
 
 # ------------------------------------------------------------------- Locutor
-# Regla dura de CYCLONE FM: NUNCA revelar artista/tema que viene. Es sorpresa.
+# CYCLONE FM hard rule: NEVER reveal the next artist/track. It is a surprise.
 APERTURAS = [
     "Estás en {contexto}, y lo que viene ahora no te lo voy a contar",
     "Sube el volumen, porque en {contexto} la sorpresa se guarda hasta que suena",
@@ -253,7 +253,7 @@ def locutor(req: LocutorRequest) -> LocutorResponse:
     if req.energia >= 9:
         medio = medio.upper()
     texto = f"{apertura}; {medio}. {cierre}"
-    # Verificación de la regla: la sorpresa no puede aparecer, ni por accidente.
+    # Rule check: the surprise must not appear, not even by accident.
     protegida = True
     for secreto in (req.artista_sorpresa, req.tema_sorpresa):
         if secreto and _norm(secreto) in _norm(texto):
@@ -276,7 +276,7 @@ def _camelot(clave: str) -> tuple[int, str] | None:
 def _compat_clave(a: str, b: str) -> int:
     ca, cb = _camelot(a), _camelot(b)
     if not ca or not cb:
-        return 50  # sin clave conocida: neutro, no inventa
+        return 50  # unknown key: neutral, never invents
     if ca == cb:
         return 100
     if ca[0] == cb[0]:  # relativa mayor/menor
@@ -290,7 +290,7 @@ def _compat_clave(a: str, b: str) -> int:
 
 def _puntaje(a: Track, b: Track, energia_objetivo: float) -> float:
     bpm = max(0.0, 100 - abs(a.bpm - b.bpm) * 6)
-    # doble/mitad de tempo también mezcla (trap half-time <-> dubstep)
+    # double/half tempo also mixes (trap half-time <-> dubstep)
     if abs(a.bpm * 2 - b.bpm) < 4 or abs(a.bpm - b.bpm * 2) < 4:
         bpm = max(bpm, 80)
     energia = max(0.0, 100 - abs(b.energia - energia_objetivo) * 18)
@@ -302,7 +302,7 @@ def set_producer(req: SetRequest) -> SetResponse:
     if not tracks:
         return SetResponse(orden=[], transiciones=[], duracion_total_min=0,
                            avisos=["Sin tracks: envía al menos uno."])
-    # Apertura: el más cercano a la energía inicial, sin quemar el pico.
+    # Opening: closest to the starting energy, without burning the peak.
     actual = min(tracks, key=lambda t: abs(t.energia - req.energia_inicial))
     orden = [actual]
     restantes = [t for t in tracks if t is not actual]
@@ -412,7 +412,7 @@ def set_desde_texto(texto: str) -> str:
     if texto.startswith("{"):
         req = SetRequest(**json.loads(texto))
     else:
-        # Líneas: Nombre, BPM, energía, claveCamelot[, duración_seg]
+        # Lines: name, BPM, energy, Camelot key[, duration_sec]
         tracks = []
         for linea in texto.splitlines():
             partes = [p.strip() for p in linea.split(",")]
@@ -455,7 +455,7 @@ from uagents_core.contrib.protocols.chat import (
 
 
 class _SinRegistro(AgentRegistrationPolicy):
-    """Solo demo local/offline: no registra en Almanac (POFI_LOCAL_ONLY=1)."""
+    """Local/offline demo only: no Almanac registration (POFI_LOCAL_ONLY=1)."""
     async def register(self, *args, **kwargs):
         return None
 
@@ -471,10 +471,10 @@ def _texto_chat(texto: str) -> ChatMessage:
 def crear_agente(*, nombre: str, descripcion: str, puerto: int,
                  semilla_env: str, manejar_texto, modelo_req, modelo_resp,
                  manejar_modelo) -> Agent:
-    """manejar_texto: str->str (chat ASI:One).
-    manejar_modelo: modelo_req->modelo_resp (agente-a-agente)."""
+    """manejar_texto: str->str (ASI:One chat handler).
+    manejar_modelo: request model->response model (agent-to-agent)."""
     if os.environ.get("POFI_HOSTED") == "1":
-        # Agentverse Hosted Agent: la plataforma pone identidad/hosting.
+        # Agentverse Hosted Agent: the platform provides identity/hosting.
         agent = Agent(name=nombre, description=descripcion)
         _incluir(agent, nombre, manejar_texto, modelo_req, modelo_resp, manejar_modelo)
         return agent
@@ -482,7 +482,7 @@ def crear_agente(*, nombre: str, descripcion: str, puerto: int,
         name=nombre,
         description=descripcion,
         port=puerto,
-        # Semilla por entorno: nunca hardcodear la real ni subirla a un repo.
+        # Seed from the environment: never hardcode the real one or upload it to a repo.
         seed=os.environ.get(semilla_env, f"dev-only-{nombre}-cambiar-en-produccion"),
         endpoint=[f"http://127.0.0.1:{puerto}/submit"],
         mailbox=os.environ.get("POFI_MAILBOX", "0") == "1",
@@ -505,8 +505,8 @@ def _incluir(agent, nombre, manejar_texto, modelo_req, modelo_resp, manejar_mode
         texto = msg.text() or ""
         try:
             respuesta = manejar_texto(texto)
-        except Exception as exc:  # respuesta útil, no silencio
-            respuesta = f"No pude procesar eso ({exc}). Revisa el formato de ejemplo del README."
+        except Exception as exc:  # a useful reply, never silence
+            respuesta = f"I could not process that ({exc}). Check the example format in the README."
         await ctx.send(sender, _texto_chat(respuesta))
 
     @chat.on_message(ChatAcknowledgement)
@@ -525,7 +525,7 @@ def _incluir(agent, nombre, manejar_texto, modelo_req, modelo_resp, manejar_mode
 
     @agent.on_event("startup")
     async def _inicio(ctx: Context):
-        ctx.logger.info(f"{nombre} listo. Dirección: {agent.address}")
+        ctx.logger.info(f"{nombre} ready. Address: {agent.address}")
 
     return agent
 

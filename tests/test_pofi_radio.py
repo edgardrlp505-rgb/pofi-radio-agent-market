@@ -1,4 +1,4 @@
-"""Pruebas reales de lógica, chat y construcción de los 3 agentes."""
+"""Real tests for logic, chat and construction of the 3 agents."""
 import os
 import sys
 
@@ -15,7 +15,7 @@ def test_trend_scout_dubstep_sf():
     assert r.bpm_recomendado == "138-150"
     assert len(r.senales) >= 4 and any("San Francisco" in s for s in r.senales)
     assert len(r.arco_de_energia) == 4
-    assert "sin datos en vivo" in r.nota  # honestidad: no inventa tendencias
+    assert "sin datos en vivo" in r.nota  # honesty: it never invents trends
 
 
 def test_trend_determinista():
@@ -42,7 +42,7 @@ def test_set_producer_ordena_y_avisa():
         Track(nombre="Groove", bpm=141, energia=7, clave="9A"),
     ]
     r = set_producer(SetRequest(tracks=tracks, energia_inicial=5, energia_pico=10))
-    assert r.orden[0] == "Intro"            # abre suave, no quema el pico
+    assert r.orden[0] == "Intro"            # opens gently, does not burn the peak
     assert set(r.orden) == {t.nombre for t in tracks}
     assert len(r.transiciones) == 3
     assert r.duracion_total_min > 0
@@ -66,5 +66,5 @@ def test_tres_agentes_se_construyen_con_chat_protocol():
     from agents.trend_scout_agent import agent as a1
     for agente in (a1, a2, a3):
         assert agente.address.startswith("agent1")
-        # chat protocol + protocolo estructurado incluidos
+        # chat protocol + structured protocol included
         assert len(agente.protocols) >= 2, agente.name

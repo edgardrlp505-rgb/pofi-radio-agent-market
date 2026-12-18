@@ -1,1 +1,1 @@
-"""POFI Radio Agent Market — agentes de radio/DJ de Cyclone / DJ LOPZY."""
+"""POFI Radio Agent Market — radio/DJ agents by Cyclone / DJ LOPZY."""

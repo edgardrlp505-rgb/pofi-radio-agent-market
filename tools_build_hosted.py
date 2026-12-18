@@ -1,5 +1,5 @@
-"""Genera hosted/*.py: un solo archivo por agente para pegar en
-Agentverse Hosted Agent (sin imports locales). Ejecutar tras cambiar lógica."""
+"""Generate hosted/*.py: one single file per agent to paste into an
+Agentverse Hosted Agent (no local imports). Run after changing logic."""
 import pathlib, re
 RAIZ = pathlib.Path(__file__).parent
 
@@ -19,14 +19,14 @@ modelos = limpiar((RAIZ/"pofi_radio/models.py").read_text())
 logica = limpiar((RAIZ/"pofi_radio/logic.py").read_text())
 chat = limpiar((RAIZ/"pofi_radio/chat.py").read_text())
 fabrica = limpiar((RAIZ/"pofi_radio/factory.py").read_text())
-# logic/chat importan nombres de models: ya están definidos arriba en el archivo único
+# logic/chat import names from models: already defined above in the single file
 for nombre in ("trend_scout_agent", "locutor_agent", "set_producer_agent"):
     agente = limpiar((RAIZ/f"agents/{nombre}.py").read_text())
     agente = agente.replace('if __name__ == "__main__":\n    agent.run()', "")
     contenido = (
-        f'"""POFI Radio Agent Market — {nombre} (versión hosted, un solo archivo).\n'
-        "Pegar completo en Agentverse > Launch an Agent > Create an Agent (Blank).\n"
-        "Sin API keys. Autor: Cyclone / DJ LOPZY (POFI / CYCLONE FM).\n"
+        f'"""POFI Radio Agent Market — {nombre} (hosted version, single file).\n'
+        "Paste the whole file into Agentverse > Launch an Agent > Create an Agent (Blank).\n"
+        "No API keys. By Cyclone / DJ LOPZY (POFI / CYCLONE FM).\n"
         '"""\nimport os\nos.environ.setdefault("POFI_HOSTED", "1")\n\n'
         + "\n\n\n".join([modelos, logica, chat, fabrica, agente]) + "\n"
     )

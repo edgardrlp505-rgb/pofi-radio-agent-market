@@ -1,4 +1,4 @@
-"""POFI Locutor Agent — locución radial ES que NUNCA revela la sorpresa."""
+"""POFI Locutor Agent — Spanish radio host copy that NEVER reveals the surprise."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pofi_radio.chat import locutor_desde_texto

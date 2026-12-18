@@ -1,7 +1,7 @@
-"""Lógica local determinista de POFI Radio Agent Market.
+"""Deterministic local logic for POFI Radio Agent Market.
 
-Sin API keys, sin red, sin LLM: reglas de DJ/radio de Cyclone / DJ LOPZY
-codificadas. Misma entrada -> misma salida (verificable en demo).
+No API keys, no network, no LLM: Cyclone / DJ LOPZY DJ/radio rules
+encoded in code. Same input -> same output (verifiable in the demo).
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _norm(texto: str) -> str:
 
 
 def _pick(semilla: str, opciones: list[str], n: int) -> list[str]:
-    """Selección determinista por hash: estable entre ejecuciones."""
+    """Deterministic hash-based selection: stable across runs."""
     orden = sorted(
         opciones,
         key=lambda o: hashlib.sha256(f"{semilla}|{o}".encode()).hexdigest(),
@@ -163,7 +163,7 @@ def trend_scout(req: TrendRequest) -> TrendResponse:
 
 
 # ------------------------------------------------------------------- Locutor
-# Regla dura de CYCLONE FM: NUNCA revelar artista/tema que viene. Es sorpresa.
+# CYCLONE FM hard rule: NEVER reveal the next artist/track. It is a surprise.
 APERTURAS = [
     "Estás en {contexto}, y lo que viene ahora no te lo voy a contar",
     "Sube el volumen, porque en {contexto} la sorpresa se guarda hasta que suena",
@@ -193,7 +193,7 @@ def locutor(req: LocutorRequest) -> LocutorResponse:
     if req.energia >= 9:
         medio = medio.upper()
     texto = f"{apertura}; {medio}. {cierre}"
-    # Verificación de la regla: la sorpresa no puede aparecer, ni por accidente.
+    # Rule check: the surprise must not appear, not even by accident.
     protegida = True
     for secreto in (req.artista_sorpresa, req.tema_sorpresa):
         if secreto and _norm(secreto) in _norm(texto):
@@ -216,7 +216,7 @@ def _camelot(clave: str) -> tuple[int, str] | None:
 def _compat_clave(a: str, b: str) -> int:
     ca, cb = _camelot(a), _camelot(b)
     if not ca or not cb:
-        return 50  # sin clave conocida: neutro, no inventa
+        return 50  # unknown key: neutral, never invents
     if ca == cb:
         return 100
     if ca[0] == cb[0]:  # relativa mayor/menor
@@ -230,7 +230,7 @@ def _compat_clave(a: str, b: str) -> int:
 
 def _puntaje(a: Track, b: Track, energia_objetivo: float) -> float:
     bpm = max(0.0, 100 - abs(a.bpm - b.bpm) * 6)
-    # doble/mitad de tempo también mezcla (trap half-time <-> dubstep)
+    # double/half tempo also mixes (trap half-time <-> dubstep)
     if abs(a.bpm * 2 - b.bpm) < 4 or abs(a.bpm - b.bpm * 2) < 4:
         bpm = max(bpm, 80)
     energia = max(0.0, 100 - abs(b.energia - energia_objetivo) * 18)
@@ -242,7 +242,7 @@ def set_producer(req: SetRequest) -> SetResponse:
     if not tracks:
         return SetResponse(orden=[], transiciones=[], duracion_total_min=0,
                            avisos=["Sin tracks: envía al menos uno."])
-    # Apertura: el más cercano a la energía inicial, sin quemar el pico.
+    # Opening: closest to the starting energy, without burning the peak.
     actual = min(tracks, key=lambda t: abs(t.energia - req.energia_inicial))
     orden = [actual]
     restantes = [t for t in tracks if t is not actual]

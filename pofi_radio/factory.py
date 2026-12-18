@@ -1,5 +1,5 @@
-"""Fábrica de agentes uAgents con Agent Chat Protocol (ASI:One) + protocolo
-estructurado Pydantic. Docs oficiales:
+"""uAgents agent factory with Agent Chat Protocol (ASI:One) + structured
+Pydantic protocol. Official docs:
 https://docs.agentverse.ai/documentation/getting-started/enable-chat-protocol
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from uagents_core.contrib.protocols.chat import (
 
 
 class _SinRegistro(AgentRegistrationPolicy):
-    """Solo demo local/offline: no registra en Almanac (POFI_LOCAL_ONLY=1)."""
+    """Local/offline demo only: no Almanac registration (POFI_LOCAL_ONLY=1)."""
     async def register(self, *args, **kwargs):
         return None
 
@@ -35,10 +35,10 @@ def _texto_chat(texto: str) -> ChatMessage:
 def crear_agente(*, nombre: str, descripcion: str, puerto: int,
                  semilla_env: str, manejar_texto, modelo_req, modelo_resp,
                  manejar_modelo) -> Agent:
-    """manejar_texto: str->str (chat ASI:One).
-    manejar_modelo: modelo_req->modelo_resp (agente-a-agente)."""
+    """manejar_texto: str->str (ASI:One chat handler).
+    manejar_modelo: request model->response model (agent-to-agent)."""
     if os.environ.get("POFI_HOSTED") == "1":
-        # Agentverse Hosted Agent: la plataforma pone identidad/hosting.
+        # Agentverse Hosted Agent: the platform provides identity/hosting.
         agent = Agent(name=nombre, description=descripcion)
         _incluir(agent, nombre, manejar_texto, modelo_req, modelo_resp, manejar_modelo)
         return agent
@@ -46,7 +46,7 @@ def crear_agente(*, nombre: str, descripcion: str, puerto: int,
         name=nombre,
         description=descripcion,
         port=puerto,
-        # Semilla por entorno: nunca hardcodear la real ni subirla a un repo.
+        # Seed from the environment: never hardcode the real one or upload it to a repo.
         seed=os.environ.get(semilla_env, f"dev-only-{nombre}-cambiar-en-produccion"),
         endpoint=[f"http://127.0.0.1:{puerto}/submit"],
         mailbox=os.environ.get("POFI_MAILBOX", "0") == "1",
@@ -69,8 +69,8 @@ def _incluir(agent, nombre, manejar_texto, modelo_req, modelo_resp, manejar_mode
         texto = msg.text() or ""
         try:
             respuesta = manejar_texto(texto)
-        except Exception as exc:  # respuesta útil, no silencio
-            respuesta = f"No pude procesar eso ({exc}). Revisa el formato de ejemplo del README."
+        except Exception as exc:  # a useful reply, never silence
+            respuesta = f"I could not process that ({exc}). Check the example format in the README."
         await ctx.send(sender, _texto_chat(respuesta))
 
     @chat.on_message(ChatAcknowledgement)
@@ -89,6 +89,6 @@ def _incluir(agent, nombre, manejar_texto, modelo_req, modelo_resp, manejar_mode
 
     @agent.on_event("startup")
     async def _inicio(ctx: Context):
-        ctx.logger.info(f"{nombre} listo. Dirección: {agent.address}")
+        ctx.logger.info(f"{nombre} ready. Address: {agent.address}")
 
     return agent

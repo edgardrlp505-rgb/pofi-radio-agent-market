@@ -1,7 +1,8 @@
-"""POFI Locutor - Agentverse Hosted compacto. Sin API keys.
-REGLA DURA CYCLONE FM: nunca revela artista/tema sorpresa, aunque se lo pidan.
-Prueba: contexto=CYCLONE FM en vivo, vibe=acido, energia=9, ciudad=San Francisco
-Autor: Cyclone / DJ LOPZY."""
+"""POFI Locutor - compact Agentverse Hosted version. No API keys.
+CYCLONE FM HARD RULE: never reveals the surprise artist/track, even if asked.
+Test (contexto=show context, energia=energy, ciudad=city):
+contexto=CYCLONE FM live, vibe=acid, energia=9, ciudad=San Francisco
+By Cyclone / DJ LOPZY."""
 import hashlib, json, re, unicodedata
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -14,7 +15,7 @@ class LocutorRequest(Model):
     vibe: str = Field(default="acido")
     energia: int = Field(default=8, ge=1, le=10)
     ciudad: str = Field(default="San Francisco")
-    # Solo para verificar que NO aparecen; jamas se incluyen en la salida.
+    # Only to verify they do NOT appear; never included in the output.
     artista_sorpresa: str = ""
     tema_sorpresa: str = ""
 
@@ -48,7 +49,7 @@ CIERRES = [
  "Seguimos, que la noche es joven y el bajo tambien."]
 
 def _limpio(valor, secretos, reemplazo):
-    """Quita cualquier secreto que venga escondido en un campo visible."""
+    """Strip any secret hidden inside a visible field."""
     texto = str(valor or reemplazo)
     for s in secretos:
         if s and norm(s) in norm(texto):
@@ -66,7 +67,7 @@ def locutor(req):
     if req.energia >= 9:
         medio = medio.upper()
     texto = f"{apertura}; {medio}. {pick(seed + 'c', CIERRES)}"
-    # Verificacion final, palabra por palabra: la sorpresa no sale.
+    # Final word-by-word check: the surprise never gets out.
     for s in secretos:
         if norm(s) in norm(texto):
             texto = re.sub(re.escape(s), "la sorpresa", texto, flags=re.I)
@@ -110,7 +111,7 @@ agent = Agent(
     description="Spanish radio host copywriter for DJs: hype intros that NEVER "
         "reveal the surprise artist or track, even if asked. Deterministic "
         "local logic, no API keys. By Cyclone / DJ LOPZY (CYCLONE FM).",
-    metadata={"keywords": ["radio host", "locutor", "dj", "hype intro",
+    metadata={"keywords": ["radio host", "spanish host", "dj", "hype intro",
         "no spoiler", "spanish", "cyclone fm", "pofi"]})
 
 chat = Protocol(spec=chat_protocol_spec)

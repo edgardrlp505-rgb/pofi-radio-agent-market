@@ -1,9 +1,9 @@
-"""POFI Set Producer - Agentverse Hosted compacto. Sin API keys.
-Prueba (un track por linea: Nombre, BPM, energia 1-10, clave Camelot):
-Intro Acido, 140, 5, 8A
-Respiro Melodico, 138, 6, 8B
-Golpe Seco, 145, 9, 9A
-Autor: Cyclone / DJ LOPZY."""
+"""POFI Set Producer - compact Agentverse Hosted version. No API keys.
+Test (one track per line: name, BPM, energy 1-10, Camelot key):
+Acid Intro, 140, 5, 8A
+Melodic Breath, 138, 6, 8B
+Dry Hit, 145, 9, 9A
+By Cyclone / DJ LOPZY."""
 import json, re
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -53,7 +53,7 @@ def compat_clave(a, b):
 def puntaje(a, b, objetivo):
     bpm = max(0.0, 100 - abs(a.bpm - b.bpm) * 6)
     if abs(a.bpm * 2 - b.bpm) < 4 or abs(a.bpm - b.bpm * 2) < 4:
-        bpm = max(bpm, 80)  # doble/mitad de tempo tambien mezcla
+        bpm = max(bpm, 80)  # double/half tempo also mixes
     energia = max(0.0, 100 - abs(b.energia - objetivo) * 18)
     return .45 * bpm + .30 * compat_clave(a.clave, b.clave) + .25 * energia
 

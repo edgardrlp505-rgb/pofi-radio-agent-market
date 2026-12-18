@@ -1,5 +1,5 @@
-"""POFI Trend Scout - Agentverse Hosted compacto. Sin API keys.
-Autor: Cyclone / DJ LOPZY (POFI / CYCLONE FM)."""
+"""POFI Trend Scout - compact Agentverse Hosted version. No API keys.
+By Cyclone / DJ LOPZY (POFI / CYCLONE FM)."""
 import hashlib, json, re, unicodedata
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -26,7 +26,7 @@ def pick(seed, opts, n):
     return sorted(opts, key=lambda o: hashlib.sha256(
         f"{seed}|{o}".encode()).hexdigest())[:n]
 
-# genero: bpm|senales separadas por ;|temas separados por ;
+# genre: bpm|signals separated by ;|themes separated by ;
 RAW = {
 "dubstep":"138-150|drops con silencio previo;sub-bass en mono, resto para locucion;fake drops: tension y corte a half-time;vocal chops cortos como percusion;segundo drop distinto (switch-up)|apertura -> primer drop sin aviso;bloque acido subiendo energia;respiro melodico y regreso;cierre sorpresa con el tema pesado",
 "uk garage":"130-136|shuffle y swing en hats;bassline que conversa con el kick;vocales soul en frases de 2 compases;2-step con espacios: el silencio baila|arranque elegante contenido;subida al bloque bailable;cierre con clasico re-editado garage",
