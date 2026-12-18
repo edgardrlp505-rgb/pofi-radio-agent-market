@@ -562,3 +562,52 @@ def connector_desde_texto(texto: str) -> str:
             + sec("Shortcuts", r.shortcuts) + sec("Integration steps", r.integration_steps)
             + sec("Security", r.security)
             + f"\n\nConfirmation required: {'yes' if r.confirmation_required else 'no'}\n{r.note}")
+
+def _supplement_texto(texto, titulo, funcion):
+    from .models import SupplementRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, SupplementRequest)
+    else:
+        kv = _kv(texto)
+        req = SupplementRequest(goal=kv.get("goal", "build the show faster"),
+            genre=kv.get("genre", kv.get("genero", "dubstep")),
+            bpm=int(float(kv.get("bpm", 140))), level=kv.get("level", "producer"),
+            platform=kv.get("platform", ""))
+    r = funcion(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return (f"🧩 {titulo} — 3 credits (half price)\n" + r.summary
+            + sec("Presets", r.presets) + sec("Workflow", r.workflow)
+            + sec("Automation", r.automation) + sec("Checklist", r.checklist)
+            + f"\n\n{r.note}")
+
+def unity_supplement_desde_texto(texto: str) -> str:
+    from .logic import unity_supplement
+    return _supplement_texto(texto, "POFI Unity Supplement", unity_supplement)
+
+def blender_supplement_desde_texto(texto: str) -> str:
+    from .logic import blender_supplement
+    return _supplement_texto(texto, "POFI Blender Supplement", blender_supplement)
+
+def fl_studio_supplement_desde_texto(texto: str) -> str:
+    from .logic import fl_studio_supplement
+    return _supplement_texto(texto, "POFI FL Studio Supplement", fl_studio_supplement)
+
+def logic_pro_supplement_desde_texto(texto: str) -> str:
+    from .logic import logic_pro_supplement
+    return _supplement_texto(texto, "POFI Logic Pro Supplement", logic_pro_supplement)
+
+def audition_supplement_desde_texto(texto: str) -> str:
+    from .logic import audition_supplement
+    return _supplement_texto(texto, "POFI Audition Supplement", audition_supplement)
+
+def rekordbox_supplement_desde_texto(texto: str) -> str:
+    from .logic import rekordbox_supplement
+    return _supplement_texto(texto, "POFI Rekordbox Supplement", rekordbox_supplement)
+
+def virtual_dj_supplement_desde_texto(texto: str) -> str:
+    from .logic import virtual_dj_supplement
+    return _supplement_texto(texto, "POFI Virtual DJ Supplement", virtual_dj_supplement)
+
+def live_lights_video_supplement_desde_texto(texto: str) -> str:
+    from .logic import live_lights_video_supplement
+    return _supplement_texto(texto, "POFI Live Lights Video Supplement", live_lights_video_supplement)

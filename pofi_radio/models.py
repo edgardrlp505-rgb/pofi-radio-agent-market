@@ -468,3 +468,19 @@ class ConnectorResponse(Model):
     security: list[str]
     confirmation_required: bool
     note: str
+
+# ---------- Supplements half price (3 credits each) ----------
+class SupplementRequest(Model):
+    goal: str = Field(default="build the show faster")
+    genre: str = Field(default="dubstep")
+    bpm: int = Field(default=140, ge=60, le=220)
+    level: str = Field(default="producer")
+    platform: str = Field(default="")
+
+class SupplementResponse(Model):
+    summary: str
+    presets: list[str]
+    workflow: list[str]
+    automation: list[str]
+    checklist: list[str]
+    note: str

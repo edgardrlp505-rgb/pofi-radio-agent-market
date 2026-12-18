@@ -316,3 +316,31 @@ Test prompt:
 device=Android phone, command=start the radio show, target=Roku TV and macOS studio, network=same Wi-Fi
 ```
 Compact hosted file: `hosted_compact/connector_hub.py`.
+
+## Half-price supplements (3 credits each)
+
+Presets, workflow, automation and checklist. Honest limit: plans/presets/steps only — no binary plugins, no real-time control of software or devices.
+
+| Agent | Tool | Price | Local port |
+|---|---|---:|---:|
+| **POFI Unity Supplement** | Unity presets/workflow/automation | 3 credits | 8128 |
+| **POFI Blender Supplement** | Blender presets/workflow/automation | 3 credits | 8129 |
+| **POFI FL Studio Supplement** | FL Studio presets/workflow/automation | 3 credits | 8130 |
+| **POFI Logic Pro Supplement** | Logic Pro presets/workflow/automation | 3 credits | 8131 |
+| **POFI Audition Supplement** | Audition presets/workflow/automation | 3 credits | 8132 |
+| **POFI Rekordbox Supplement** | Rekordbox presets/workflow/automation | 3 credits | 8133 |
+| **POFI Virtual DJ Supplement** | Virtual DJ presets/workflow/automation | 3 credits | 8134 |
+| **POFI Live Lights Video Supplement** | Live Lights Video presets/workflow/automation | 3 credits | 8135 |
+
+Test prompts:
+```text
+goal=virtual rave club with lasers synced to BPM, genre=dubstep, bpm=140, level=producer, platform=PC and Meta Quest
+goal=DJ booth stage render for cover art, genre=dubstep, bpm=140, level=producer, platform=Blender 4.x
+goal=dubstep drop with sidechain and automation, genre=dubstep, bpm=140, level=producer, platform=FL Studio 21+
+goal=vocal production and mix template, genre=dubstep, bpm=140, level=producer, platform=Logic Pro 11
+goal=radio voice cleanup and loudness, genre=dubstep, bpm=140, level=producer, platform=Adobe Audition
+goal=prepare USB crates, hot cues and grid, genre=dubstep, bpm=140, level=producer, platform=rekordbox 7
+goal=live mashup stems and video mixing, genre=dubstep, bpm=140, level=producer, platform=Virtual DJ 2024+
+goal=DMX lights and Resolume visuals synced to drop, genre=dubstep, bpm=140, level=producer, platform=DMX + Resolume + OBS
+```
+Compact hosted files: `hosted_compact/unity_supplement.py`, `hosted_compact/blender_supplement.py`, `hosted_compact/fl_studio_supplement.py`, `hosted_compact/logic_pro_supplement.py`, `hosted_compact/audition_supplement.py`, `hosted_compact/rekordbox_supplement.py`, `hosted_compact/virtual_dj_supplement.py`, `hosted_compact/live_lights_video_supplement.py`.

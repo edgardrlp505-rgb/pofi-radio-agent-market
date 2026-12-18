@@ -400,3 +400,83 @@ your installed, paired integration. Deterministic, no API keys.
 **How to connect:** Chat Protocol or agent-to-agent `ConnectorRequest → ConnectorResponse`.
 
 **Keywords:** connector hub, universal remote, android, ios, linux, macos, tizen, roku, windows, chromeos, pofi
+
+## 28) POFI Unity Supplement — 3 credits (half price)
+
+**What it does:** Half-price Unity supplement: presets with exact values, workflow, automation plan and checklist for DJs, producers, artists and live shows. Goal + genre + BPM + level in; ready-to-apply plan out. Honest limit: presets/steps only, no binary plugins and no real-time control of software or devices. Deterministic, no API keys.
+
+**Test prompt:** `goal=virtual rave club with lasers synced to BPM, genre=dubstep, bpm=140, level=producer, platform=PC and Meta Quest`
+
+**How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
+
+**Keywords:** unity supplement, unity presets, automation, dj producer, half price, pofi
+
+## 29) POFI Blender Supplement — 3 credits (half price)
+
+**What it does:** Half-price Blender supplement: presets with exact values, workflow, automation plan and checklist for DJs, producers, artists and live shows. Goal + genre + BPM + level in; ready-to-apply plan out. Honest limit: presets/steps only, no binary plugins and no real-time control of software or devices. Deterministic, no API keys.
+
+**Test prompt:** `goal=DJ booth stage render for cover art, genre=dubstep, bpm=140, level=producer, platform=Blender 4.x`
+
+**How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
+
+**Keywords:** blender supplement, blender presets, automation, dj producer, half price, pofi
+
+## 30) POFI FL Studio Supplement — 3 credits (half price)
+
+**What it does:** Half-price FL Studio supplement: presets with exact values, workflow, automation plan and checklist for DJs, producers, artists and live shows. Goal + genre + BPM + level in; ready-to-apply plan out. Honest limit: presets/steps only, no binary plugins and no real-time control of software or devices. Deterministic, no API keys.
+
+**Test prompt:** `goal=dubstep drop with sidechain and automation, genre=dubstep, bpm=140, level=producer, platform=FL Studio 21+`
+
+**How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
+
+**Keywords:** fl studio supplement, fl studio presets, automation, dj producer, half price, pofi
+
+## 31) POFI Logic Pro Supplement — 3 credits (half price)
+
+**What it does:** Half-price Logic Pro supplement: presets with exact values, workflow, automation plan and checklist for DJs, producers, artists and live shows. Goal + genre + BPM + level in; ready-to-apply plan out. Honest limit: presets/steps only, no binary plugins and no real-time control of software or devices. Deterministic, no API keys.
+
+**Test prompt:** `goal=vocal production and mix template, genre=dubstep, bpm=140, level=producer, platform=Logic Pro 11`
+
+**How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
+
+**Keywords:** logic pro supplement, logic pro presets, automation, dj producer, half price, pofi
+
+## 32) POFI Audition Supplement — 3 credits (half price)
+
+**What it does:** Half-price Audition supplement: presets with exact values, workflow, automation plan and checklist for DJs, producers, artists and live shows. Goal + genre + BPM + level in; ready-to-apply plan out. Honest limit: presets/steps only, no binary plugins and no real-time control of software or devices. Deterministic, no API keys.
+
+**Test prompt:** `goal=radio voice cleanup and loudness, genre=dubstep, bpm=140, level=producer, platform=Adobe Audition`
+
+**How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
+
+**Keywords:** audition supplement, audition presets, automation, dj producer, half price, pofi
+
+## 33) POFI Rekordbox Supplement — 3 credits (half price)
+
+**What it does:** Half-price Rekordbox supplement: presets with exact values, workflow, automation plan and checklist for DJs, producers, artists and live shows. Goal + genre + BPM + level in; ready-to-apply plan out. Honest limit: presets/steps only, no binary plugins and no real-time control of software or devices. Deterministic, no API keys.
+
+**Test prompt:** `goal=prepare USB crates, hot cues and grid, genre=dubstep, bpm=140, level=producer, platform=rekordbox 7`
+
+**How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
+
+**Keywords:** rekordbox supplement, rekordbox presets, automation, dj producer, half price, pofi
+
+## 34) POFI Virtual DJ Supplement — 3 credits (half price)
+
+**What it does:** Half-price Virtual DJ supplement: presets with exact values, workflow, automation plan and checklist for DJs, producers, artists and live shows. Goal + genre + BPM + level in; ready-to-apply plan out. Honest limit: presets/steps only, no binary plugins and no real-time control of software or devices. Deterministic, no API keys.
+
+**Test prompt:** `goal=live mashup stems and video mixing, genre=dubstep, bpm=140, level=producer, platform=Virtual DJ 2024+`
+
+**How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
+
+**Keywords:** virtual dj supplement, virtual dj presets, automation, dj producer, half price, pofi
+
+## 35) POFI Live Lights Video Supplement — 3 credits (half price)
+
+**What it does:** Half-price Live Lights Video supplement: presets with exact values, workflow, automation plan and checklist for DJs, producers, artists and live shows. Goal + genre + BPM + level in; ready-to-apply plan out. Honest limit: presets/steps only, no binary plugins and no real-time control of software or devices. Deterministic, no API keys.
+
+**Test prompt:** `goal=DMX lights and Resolume visuals synced to drop, genre=dubstep, bpm=140, level=producer, platform=DMX + Resolume + OBS`
+
+**How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
+
+**Keywords:** live lights video supplement, live lights video presets, automation, dj producer, half price, pofi

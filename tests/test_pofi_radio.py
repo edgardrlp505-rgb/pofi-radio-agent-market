@@ -296,3 +296,40 @@ def test_connector_hub_agent_constructs():
     from agents.connector_hub_agent import agent
     assert agent.address.startswith("agent1")
     assert len(agent.protocols) >= 2
+
+def test_supplement_agents_logic_and_chat():
+    from pofi_radio.chat import (audition_supplement_desde_texto, blender_supplement_desde_texto,
+        fl_studio_supplement_desde_texto, live_lights_video_supplement_desde_texto,
+        logic_pro_supplement_desde_texto, rekordbox_supplement_desde_texto,
+        unity_supplement_desde_texto, virtual_dj_supplement_desde_texto)
+    from pofi_radio.logic import (audition_supplement, blender_supplement, fl_studio_supplement,
+        live_lights_video_supplement, logic_pro_supplement, rekordbox_supplement,
+        unity_supplement, virtual_dj_supplement)
+    from pofi_radio.models import SupplementRequest
+    funcs = [unity_supplement, blender_supplement, fl_studio_supplement, logic_pro_supplement,
+             audition_supplement, rekordbox_supplement, virtual_dj_supplement, live_lights_video_supplement]
+    for fn in funcs:
+        r = fn(SupplementRequest(goal="test show", genre="dubstep", bpm=140))
+        assert r.presets and r.workflow and r.automation and r.checklist
+        assert "3 credits" in r.summary and "429 ms" in r.summary
+        assert "does not install binary plugins" in r.note
+    assert "DMX" in " ".join(live_lights_video_supplement(SupplementRequest()).presets)
+    chats = [unity_supplement_desde_texto, blender_supplement_desde_texto, fl_studio_supplement_desde_texto,
+             logic_pro_supplement_desde_texto, audition_supplement_desde_texto, rekordbox_supplement_desde_texto,
+             virtual_dj_supplement_desde_texto, live_lights_video_supplement_desde_texto]
+    for chat in chats:
+        out = chat("goal=test show, genre=dubstep, bpm=140, level=producer")
+        assert "3 credits (half price)" in out and "Presets" in out
+
+def test_supplement_agents_construct():
+    from agents.audition_supplement_agent import agent as a32
+    from agents.blender_supplement_agent import agent as a29
+    from agents.fl_studio_supplement_agent import agent as a30
+    from agents.live_lights_video_supplement_agent import agent as a35
+    from agents.logic_pro_supplement_agent import agent as a31
+    from agents.rekordbox_supplement_agent import agent as a33
+    from agents.unity_supplement_agent import agent as a28
+    from agents.virtual_dj_supplement_agent import agent as a34
+    for agente in (a28,a29,a30,a31,a32,a33,a34,a35):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2

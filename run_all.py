@@ -1,4 +1,4 @@
-"""Run all 27 agents together (Bureau) for the local demo / marketplace."""
+"""Run all 35 agents together (Bureau) for the local demo / marketplace."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from uagents import Bureau
@@ -29,9 +29,17 @@ from agents.blueprint_3d_agent import agent as blueprint
 from agents.unity_builder_agent import agent as unity
 from agents.glasses_ar_agent import agent as glasses
 from agents.connector_hub_agent import agent as connector
+from agents.unity_supplement_agent import agent as unity_supp
+from agents.blender_supplement_agent import agent as blender_supp
+from agents.fl_studio_supplement_agent import agent as fl_studio_supp
+from agents.logic_pro_supplement_agent import agent as logic_pro_supp
+from agents.audition_supplement_agent import agent as audition_supp
+from agents.rekordbox_supplement_agent import agent as rekordbox_supp
+from agents.virtual_dj_supplement_agent import agent as virtual_dj_supp
+from agents.live_lights_video_supplement_agent import agent as live_lights_video_supp
 
 bureau = Bureau(port=8100, endpoint=["http://127.0.0.1:8100/submit"])
-for a in (trend, locutor, productor, jingle, crowd, promo, mix, vocal, master, daw, stem, export, cover, lyric, release, assistant, tasker, voice, loops, presets, plugins, architecture, stage, blueprint, unity, glasses, connector):
+for a in (trend, locutor, productor, jingle, crowd, promo, mix, vocal, master, daw, stem, export, cover, lyric, release, assistant, tasker, voice, loops, presets, plugins, architecture, stage, blueprint, unity, glasses, connector, unity_supp, blender_supp, fl_studio_supp, logic_pro_supp, audition_supp, rekordbox_supp, virtual_dj_supp, live_lights_video_supp):
     bureau.add(a)
     print(f"{a.name}: {a.address}")
 
