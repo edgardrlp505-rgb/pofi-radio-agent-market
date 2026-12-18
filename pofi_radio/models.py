@@ -369,3 +369,102 @@ class PluginResponse(Model):
     accessories: list[str]
     buying_order: list[str]
     note: str
+
+# ---------- Architecture Planner (free gift) ----------
+class ArchitectureRequest(Model):
+    space: str = Field(default="warehouse rave venue")
+    purpose: str = Field(default="DJ stage, dance floor, bar and chill zone")
+    width_m: float = Field(default=30, gt=3, le=500)
+    depth_m: float = Field(default=20, gt=3, le=500)
+    capacity: int = Field(default=600, ge=10, le=100000)
+    style: str = Field(default="industrial acid rave")
+
+class ArchitectureResponse(Model):
+    concept: str
+    layout: list[str]
+    measurements: list[str]
+    flow: list[str]
+    safety: list[str]
+    note: str
+
+# ---------- Stage Montage (free gift) ----------
+class StageRequest(Model):
+    event: str = Field(default="CYCLONE FM warehouse rave")
+    venue: str = Field(default="warehouse")
+    capacity: int = Field(default=600, ge=10, le=100000)
+    stage_width_m: float = Field(default=8, gt=2, le=100)
+    show: str = Field(default="DJ, lasers, LED wall, haze")
+
+class StageResponse(Model):
+    rig: list[str]
+    lighting: list[str]
+    sound: list[str]
+    schedule: list[str]
+    safety_checklist: list[str]
+    note: str
+
+# ---------- 3D Blueprint (free gift) ----------
+class BlueprintRequest(Model):
+    project: str = Field(default="POFI DJ booth and stage")
+    style: str = Field(default="industrial ultraviolet cyan")
+    width_m: float = Field(default=8, gt=0.5, le=500)
+    depth_m: float = Field(default=5, gt=0.5, le=500)
+    height_m: float = Field(default=4, gt=0.5, le=200)
+    tool: str = Field(default="Blender")
+
+class BlueprintResponse(Model):
+    views: list[str]
+    dimensions: list[str]
+    materials: list[str]
+    modeling_steps: list[str]
+    model_prompt: str
+    export_checklist: list[str]
+    note: str
+
+# ---------- Unity Builder (free gift) ----------
+class UnityRequest(Model):
+    project: str = Field(default="POFI virtual rave club")
+    platform: str = Field(default="Meta Quest and PC")
+    features: str = Field(default="DJ booth, crowd, lasers, music sync, avatar")
+    style: str = Field(default="acid warehouse")
+
+class UnityResponse(Model):
+    scene_plan: list[str]
+    scripts: list[str]
+    xr_setup: list[str]
+    optimization: list[str]
+    build_checklist: list[str]
+    note: str
+
+# ---------- Meta Glasses AR (free gift) ----------
+class GlassesRequest(Model):
+    experience: str = Field(default="CYCLONE FM live AR radio overlay")
+    device: str = Field(default="Meta glasses")
+    context: str = Field(default="rave, DJ set, city walk")
+    interaction: str = Field(default="voice, tap, head movement")
+
+class GlassesResponse(Model):
+    concept: str
+    ux_flow: list[str]
+    gestures: list[str]
+    prototype_steps: list[str]
+    privacy_safety: list[str]
+    note: str
+
+# ---------- Connector Hub (paid universal control connector) ----------
+class ConnectorRequest(Model):
+    device: str = Field(default="Android phone")
+    command: str = Field(default="start the radio show and announce the surprise")
+    target: str = Field(default="living room TV and studio Mac")
+    network: str = Field(default="same Wi-Fi, local-first")
+    context: str = Field(default="CYCLONE FM studio")
+
+class ConnectorResponse(Model):
+    summary: str
+    protocol_route: list[str]
+    api_plan: list[str]
+    shortcuts: list[str]
+    integration_steps: list[str]
+    security: list[str]
+    confirmation_required: bool
+    note: str

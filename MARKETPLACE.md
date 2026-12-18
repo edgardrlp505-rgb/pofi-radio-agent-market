@@ -319,3 +319,84 @@ Deterministic, no API keys.
 **How to connect:** Chat Protocol or agent-to-agent `PluginRequest → PluginResponse`.
 
 **Keywords:** free plugins, plugin rack, accessories, mixing, mastering, producer, dj
+
+## 22) POFI Architecture Planner — Free
+
+**What it does:** Free gift architecture planner for venues, stages and
+creative spaces. Space + purpose + width/depth + capacity in; concept,
+layout, measurements, people flow and safety notes out. Planning only,
+not a stamped architectural design. Deterministic, no API keys.
+
+**Test prompt:** `space=warehouse rave venue, width_m=30, depth_m=20, capacity=600, style=industrial acid rave`
+
+**How to connect:** Chat Protocol or agent-to-agent `ArchitectureRequest → ArchitectureResponse`.
+
+**Keywords:** free architecture, venue design, stage layout, floor plan, capacity, pofi
+
+## 23) POFI Stage Montage — Free
+
+**What it does:** Free gift stage montage planner for DJ events and
+shows. Event + venue + capacity + stage width in; rig, lighting, sound,
+schedule and safety checklist out. Qualified professionals must rig,
+wire and operate lasers. Deterministic, no API keys.
+
+**Test prompt:** `event=CYCLONE FM warehouse rave, venue=warehouse, capacity=600, stage_width_m=8`
+
+**How to connect:** Chat Protocol or agent-to-agent `StageRequest → StageResponse`.
+
+**Keywords:** free stage design, stage montage, rigging plan, lighting, sound, dj event
+
+## 24) POFI 3D Blueprint — Free
+
+**What it does:** Free gift 3D blueprint and design planner. Project +
+style + dimensions + tool in; views, dimensions, materials, modeling
+steps, model prompt and export checklist out. Plan only, no rendering.
+Deterministic, no API keys.
+
+**Test prompt:** `project=POFI DJ booth and stage, style=industrial ultraviolet cyan, width_m=8, depth_m=5, height_m=4, tool=Blender`
+
+**How to connect:** Chat Protocol or agent-to-agent `BlueprintRequest → BlueprintResponse`.
+
+**Keywords:** free 3d blueprint, 3d design, blender, stage design, architecture, pofi
+
+## 25) POFI Unity Builder — Free
+
+**What it does:** Free gift Unity builder planner for virtual clubs,
+games and XR. Project + platform + features in; scene plan, C# script
+architecture, Meta Quest XR setup, optimization and build checklist
+out. Plan only, no Unity build or deploy. Deterministic, no API keys.
+
+**Test prompt:** `project=POFI virtual rave club, platform=Meta Quest and PC, style=acid warehouse`
+
+**How to connect:** Chat Protocol or agent-to-agent `UnityRequest → UnityResponse`.
+
+**Keywords:** free unity, unity xr, meta quest, virtual club, game design, pofi
+
+## 26) POFI Meta Glasses AR — Free
+
+**What it does:** Free gift Meta glasses and augmented-reality
+experience planner. Experience + device + context in; concept, UX flow,
+voice/gestures, prototype steps, privacy and safety out. Concept only,
+no glasses deploy or camera access. Deterministic, no API keys.
+
+**Test prompt:** `experience=CYCLONE FM live AR radio overlay, device=Meta glasses, context=rave`
+
+**How to connect:** Chat Protocol or agent-to-agent `GlassesRequest → GlassesResponse`.
+
+**Keywords:** free meta glasses, ar glasses, augmented reality, voice ux, prototype, pofi
+
+## 27) POFI Connector Hub — 12 credits
+
+**What it does:** Paid universal control hub for Android, iOS, Linux,
+macOS, Samsung Tizen, Roku TV, Windows and ChromeOS. Device + command
+in; protocol route (MQTT/REST/ECP/SmartThings/Shortcuts), API plan,
+shortcuts, integration steps and security out. Local-first, pairing
+codes, least-privilege tokens, sensitive actions stop for explicit
+owner confirmation. Plan/protocol only: no real device control without
+your installed, paired integration. Deterministic, no API keys.
+
+**Test prompt:** `device=Android phone, command=start the radio show, target=Roku TV and macOS studio, network=same Wi-Fi`
+
+**How to connect:** Chat Protocol or agent-to-agent `ConnectorRequest → ConnectorResponse`.
+
+**Keywords:** connector hub, universal remote, android, ios, linux, macos, tizen, roku, windows, chromeos, pofi

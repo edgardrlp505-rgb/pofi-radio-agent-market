@@ -452,3 +452,113 @@ def plugin_desde_texto(texto: str) -> str:
     return ("🧩 POFI Plugin Rack — FREE" + sec("Recommendations", r.recommendations)
             + sec("Free alternatives", r.free_alternatives) + sec("Accessories", r.accessories)
             + sec("Buying order", r.buying_order) + f"\n\n{r.note}")
+
+def architecture_desde_texto(texto: str) -> str:
+    from .logic import architecture_planner
+    from .models import ArchitectureRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, ArchitectureRequest)
+    else:
+        kv = _kv(texto)
+        req = ArchitectureRequest(space=kv.get("space", "warehouse rave venue"),
+            purpose=kv.get("purpose", "DJ stage, dance floor, bar and chill zone"),
+            width_m=float(kv.get("width_m", kv.get("width", 30))),
+            depth_m=float(kv.get("depth_m", kv.get("depth", 20))),
+            capacity=int(kv.get("capacity", 600)), style=kv.get("style", "industrial acid rave"))
+    r = architecture_planner(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🏗️ POFI Architecture Planner — FREE\nConcept: " + r.concept
+            + sec("Layout", r.layout) + sec("Measurements", r.measurements)
+            + sec("Flow", r.flow) + sec("Safety", r.safety) + f"\n\n{r.note}")
+
+def stage_desde_texto(texto: str) -> str:
+    from .logic import stage_montage
+    from .models import StageRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, StageRequest)
+    else:
+        kv = _kv(texto)
+        req = StageRequest(event=kv.get("event", "CYCLONE FM warehouse rave"),
+            venue=kv.get("venue", "warehouse"), capacity=int(kv.get("capacity", 600)),
+            stage_width_m=float(kv.get("stage_width_m", kv.get("stage_width", 8))),
+            show=kv.get("show", "DJ, lasers, LED wall, haze"))
+    r = stage_montage(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🎪 POFI Stage Montage — FREE" + sec("Rig", r.rig) + sec("Lighting", r.lighting)
+            + sec("Sound", r.sound) + sec("Schedule", r.schedule)
+            + sec("Safety checklist", r.safety_checklist) + f"\n\n{r.note}")
+
+def blueprint_desde_texto(texto: str) -> str:
+    from .logic import blueprint_3d
+    from .models import BlueprintRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, BlueprintRequest)
+    else:
+        kv = _kv(texto)
+        req = BlueprintRequest(project=kv.get("project", "POFI DJ booth and stage"),
+            style=kv.get("style", "industrial ultraviolet cyan"),
+            width_m=float(kv.get("width_m", kv.get("width", 8))),
+            depth_m=float(kv.get("depth_m", kv.get("depth", 5))),
+            height_m=float(kv.get("height_m", kv.get("height", 4))),
+            tool=kv.get("tool", "Blender"))
+    r = blueprint_3d(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("📐 POFI 3D Blueprint — FREE" + sec("Views", r.views) + sec("Dimensions", r.dimensions)
+            + sec("Materials", r.materials) + sec("Modeling steps", r.modeling_steps)
+            + f"\n\nModel prompt:\n{r.model_prompt}" + sec("Export checklist", r.export_checklist)
+            + f"\n\n{r.note}")
+
+def unity_desde_texto(texto: str) -> str:
+    from .logic import unity_builder
+    from .models import UnityRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, UnityRequest)
+    else:
+        kv = _kv(texto)
+        req = UnityRequest(project=kv.get("project", "POFI virtual rave club"),
+            platform=kv.get("platform", "Meta Quest and PC"),
+            features=kv.get("features", "DJ booth, crowd, lasers, music sync, avatar"),
+            style=kv.get("style", "acid warehouse"))
+    r = unity_builder(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🎮 POFI Unity Builder — FREE" + sec("Scene plan", r.scene_plan)
+            + sec("Scripts", r.scripts) + sec("XR setup", r.xr_setup)
+            + sec("Optimization", r.optimization) + sec("Build checklist", r.build_checklist)
+            + f"\n\n{r.note}")
+
+def glasses_desde_texto(texto: str) -> str:
+    from .logic import glasses_ar
+    from .models import GlassesRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, GlassesRequest)
+    else:
+        kv = _kv(texto)
+        req = GlassesRequest(experience=kv.get("experience", "CYCLONE FM live AR radio overlay"),
+            device=kv.get("device", "Meta glasses"), context=kv.get("context", "rave, DJ set, city walk"),
+            interaction=kv.get("interaction", "voice, tap, head movement"))
+    r = glasses_ar(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🕶️ POFI Meta Glasses AR — FREE\nConcept: " + r.concept
+            + sec("UX flow", r.ux_flow) + sec("Gestures and voice", r.gestures)
+            + sec("Prototype steps", r.prototype_steps) + sec("Privacy and safety", r.privacy_safety)
+            + f"\n\n{r.note}")
+
+def connector_desde_texto(texto: str) -> str:
+    from .logic import connector_hub
+    from .models import ConnectorRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, ConnectorRequest)
+    else:
+        kv = _kv(texto)
+        req = ConnectorRequest(device=kv.get("device", "Android phone"),
+            command=kv.get("command", "start the radio show and announce the surprise"),
+            target=kv.get("target", "living room TV and studio Mac"),
+            network=kv.get("network", "same Wi-Fi, local-first"),
+            context=kv.get("context", "CYCLONE FM studio"))
+    r = connector_hub(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🔌 POFI Connector Hub — 12 credits\n" + r.summary
+            + sec("Protocol route", r.protocol_route) + sec("API plan", r.api_plan)
+            + sec("Shortcuts", r.shortcuts) + sec("Integration steps", r.integration_steps)
+            + sec("Security", r.security)
+            + f"\n\nConfirmation required: {'yes' if r.confirmation_required else 'no'}\n{r.note}")

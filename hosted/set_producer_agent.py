@@ -374,6 +374,105 @@ class PluginResponse(Model):
     buying_order: list[str]
     note: str
 
+# ---------- Architecture Planner (free gift) ----------
+class ArchitectureRequest(Model):
+    space: str = Field(default="warehouse rave venue")
+    purpose: str = Field(default="DJ stage, dance floor, bar and chill zone")
+    width_m: float = Field(default=30, gt=3, le=500)
+    depth_m: float = Field(default=20, gt=3, le=500)
+    capacity: int = Field(default=600, ge=10, le=100000)
+    style: str = Field(default="industrial acid rave")
+
+class ArchitectureResponse(Model):
+    concept: str
+    layout: list[str]
+    measurements: list[str]
+    flow: list[str]
+    safety: list[str]
+    note: str
+
+# ---------- Stage Montage (free gift) ----------
+class StageRequest(Model):
+    event: str = Field(default="CYCLONE FM warehouse rave")
+    venue: str = Field(default="warehouse")
+    capacity: int = Field(default=600, ge=10, le=100000)
+    stage_width_m: float = Field(default=8, gt=2, le=100)
+    show: str = Field(default="DJ, lasers, LED wall, haze")
+
+class StageResponse(Model):
+    rig: list[str]
+    lighting: list[str]
+    sound: list[str]
+    schedule: list[str]
+    safety_checklist: list[str]
+    note: str
+
+# ---------- 3D Blueprint (free gift) ----------
+class BlueprintRequest(Model):
+    project: str = Field(default="POFI DJ booth and stage")
+    style: str = Field(default="industrial ultraviolet cyan")
+    width_m: float = Field(default=8, gt=0.5, le=500)
+    depth_m: float = Field(default=5, gt=0.5, le=500)
+    height_m: float = Field(default=4, gt=0.5, le=200)
+    tool: str = Field(default="Blender")
+
+class BlueprintResponse(Model):
+    views: list[str]
+    dimensions: list[str]
+    materials: list[str]
+    modeling_steps: list[str]
+    model_prompt: str
+    export_checklist: list[str]
+    note: str
+
+# ---------- Unity Builder (free gift) ----------
+class UnityRequest(Model):
+    project: str = Field(default="POFI virtual rave club")
+    platform: str = Field(default="Meta Quest and PC")
+    features: str = Field(default="DJ booth, crowd, lasers, music sync, avatar")
+    style: str = Field(default="acid warehouse")
+
+class UnityResponse(Model):
+    scene_plan: list[str]
+    scripts: list[str]
+    xr_setup: list[str]
+    optimization: list[str]
+    build_checklist: list[str]
+    note: str
+
+# ---------- Meta Glasses AR (free gift) ----------
+class GlassesRequest(Model):
+    experience: str = Field(default="CYCLONE FM live AR radio overlay")
+    device: str = Field(default="Meta glasses")
+    context: str = Field(default="rave, DJ set, city walk")
+    interaction: str = Field(default="voice, tap, head movement")
+
+class GlassesResponse(Model):
+    concept: str
+    ux_flow: list[str]
+    gestures: list[str]
+    prototype_steps: list[str]
+    privacy_safety: list[str]
+    note: str
+
+# ---------- Connector Hub (paid universal control connector) ----------
+class ConnectorRequest(Model):
+    device: str = Field(default="Android phone")
+    command: str = Field(default="start the radio show and announce the surprise")
+    target: str = Field(default="living room TV and studio Mac")
+    network: str = Field(default="same Wi-Fi, local-first")
+    context: str = Field(default="CYCLONE FM studio")
+
+class ConnectorResponse(Model):
+    summary: str
+    protocol_route: list[str]
+    api_plan: list[str]
+    shortcuts: list[str]
+    integration_steps: list[str]
+    security: list[str]
+    confirmation_required: bool
+    note: str
+
 
 import hashlib
 import re
@@ -1287,6 +1386,187 @@ def plugin_rack(req: PluginRequest) -> PluginResponse:
                       "5. Only then: color plugins, sample packs and expansions"],
         note="Free gift: plugin and accessory recommendations with free alternatives. It does not download plugins or files; buy only from official sources.")
 
+# --------------------------------------------------------------- Architecture Planner (free)
+def architecture_planner(req: ArchitectureRequest) -> ArchitectureResponse:
+    area = req.width_m * req.depth_m
+    density = req.capacity / area if area else 0
+    dance = round(area * 0.55); stage = round(area * 0.15)
+    return ArchitectureResponse(
+        concept=f"{req.style} {req.space}: {req.purpose}. One clear focal stage, one dance floor, quiet edges for bar/chill, service spine hidden behind the stage.",
+        layout=[f"Stage/DJ zone: {stage} m2 at the short end, centered, raised 0.6-1.0 m, backstage behind it",
+                f"Dance floor: {dance} m2 in front of stage, no columns inside the main sight cone",
+                "Bar and chill: along both long walls, outside the dance-floor flow",
+                "Entry, coat check and toilets: near entry, never crossing the dance floor",
+                "FOH/sound desk: center-rear of dance floor with clear sight to stage",
+                "Emergency exits: at least two opposite sides, marked and never blocked"],
+        measurements=[f"Footprint: {req.width_m:g} x {req.depth_m:g} m = {area:g} m2",
+                      f"Capacity target: {req.capacity} people = {density:.2f} people/m2 overall",
+                      "Comfort guide: dance floor 0.7-1.0 m2/person; above 1.5 people/m2 feels packed",
+                      "Ceiling: 4 m minimum for lighting truss and haze; 5-6 m preferred",
+                      "Corridors: 1.8 m minimum main flow, 1.2 m secondary, doors 0.9 m clear"],
+        flow=["Arrival: entry -> wristband -> coat check -> bar edge -> dance floor",
+              "Peak: bar queues stay on walls; runners use the service spine, not the floor",
+              "Exit: two directions, lit signs, no merchandise or cables in exit paths"],
+        safety=["Verify local occupancy, fire exits, alarms and permits with the venue and authority",
+                "No open flame; haze only if detectors/venue allow it",
+                "Cable ramps everywhere the public walks; distro and breakers labeled",
+                "This is a planning concept, not a stamped architectural or structural design"],
+        note="Free gift: architecture concept, layout, measurements and flow plan only. It does not replace a licensed architect, engineer, venue approval or permits.")
+
+# --------------------------------------------------------------- Stage Montage (free)
+def stage_montage(req: StageRequest) -> StageResponse:
+    return StageResponse(
+        rig=[f"Stage deck: {req.stage_width_m:g} m wide, 4-6 m deep, 0.6-1.0 m high, stairs both sides with handrail",
+             "DJ table center, CDJs/controller at 1.0-1.1 m height, backup laptop and USBs ready",
+             "Lighting truss: front wash + back beams + lasers above crowd head height, safety cables on every fixture",
+             "LED wall or projection behind DJ, content 16:9, brightness checked against haze",
+             "Backline power: separate audio and lighting circuits, labeled distro, spare cables"],
+        lighting=["Wash: ultraviolet/cyan base for POFI identity, warm amber accents for faces",
+                  "Beams/lasers: slow sweeps in breaks, fast hits only on drops, never into eyes at close range",
+                  "Strobe: short bursts only, warning at entry for photosensitive guests",
+                  "House lights: emergency override reachable by stage manager in one action"],
+        sound=[f"PA sized for {req.capacity} people in a {req.venue}: mains flown or stacked with delay fills if depth > 25 m",
+               "Subs centered or cardioid, crossover and limiter set before doors",
+               "DJ monitor: one wedge or booth monitor per side, independent volume",
+               "Soundcheck: pink noise, walk the floor, fix dead spots before doors; respect local dB limit"],
+        schedule=["T-8h: rig, truss, power, PA hang/stack", "T-5h: lighting focus, LED content, lasers",
+                  "T-3h: soundcheck, DJ changeover test, backup playback test",
+                  "T-1h: safety walk, exits, cable ramps, signs, radios",
+                  "Show: stage manager calls cues; one person owns stop-show authority",
+                  "Load-out: house lights up, crowd out first, then de-rig"],
+        safety_checklist=["Truss/rigging inspected by qualified rigger; no DIY flown loads",
+                          "Fire exits clear, extinguishers visible, occupancy counted",
+                          "Lasers/strobe/haze comply with venue and local rules",
+                          "Cables ramped, distro labeled, liquids away from power",
+                          "Medical/security/comms plan agreed before doors"],
+        note="Free gift: stage montage plan, rig/lighting/sound lists and safety checklist only. Rigging, electrical and laser work must be done by qualified professionals.")
+
+# --------------------------------------------------------------- 3D Blueprint (free)
+def blueprint_3d(req: BlueprintRequest) -> BlueprintResponse:
+    return BlueprintResponse(
+        views=["Top plan: footprint, doors, stage, dance floor, bar, exits with dimensions",
+               "Front elevation: stage, DJ booth, LED wall, truss height, speaker stacks",
+               "Side section: ceiling height, sight lines, speaker aim, lighting angles",
+               "Isometric 3/4 view: hero shot for pitch and social media",
+               "Walkthrough camera: entry -> dance floor -> booth -> backstage"],
+        dimensions=[f"Overall: {req.width_m:g} m wide x {req.depth_m:g} m deep x {req.height_m:g} m high",
+                    "DJ booth: 2.4 m wide x 0.8 m deep x 1.1 m high worktop",
+                    "LED wall: 6 x 3 m at 3.5 m bottom edge if ceiling allows",
+                    "Human scale figures: 1.75 m; door 0.9 x 2.1 m; stairs 0.18 m risers"],
+        materials=["Matte black stage decks and booth front with ultraviolet edge light strips",
+                   "Brushed metal truss, black speaker stacks, cyan accent panels",
+                   "Concrete floor with marked dance-floor zone; haze for beam visibility",
+                   "LED wall emissive content: POFI purple/cyan, no pure white full-screen flashes"],
+        modeling_steps=[f"In {req.tool}: set units to meters, block out footprint and ceiling first",
+                        "Model stage, booth, stacks, truss and LED wall as separate named objects",
+                        "Add scale figures, doors and exits before details",
+                        "Assign materials, then lighting: ambient low, booth key light, beam cones",
+                        "Render top/front/side/isometric stills, then a 10-second walkthrough"],
+        model_prompt=f"3D architectural visualization of {req.project}, {req.style}, {req.width_m:g}x{req.depth_m:g}x{req.height_m:g} meters, DJ booth center stage, LED wall, lighting truss, speaker stacks, warehouse rave, ultraviolet and cyan light, haze, scale people silhouettes, clean blueprint labels, isometric view, no text artifacts",
+        export_checklist=["Export FBX/GLB with applied scale and named objects",
+                          "Textures packed or in /textures folder, power-of-two sizes",
+                          "Separate collision meshes for Unity/Unreal; LODs for crowd-facing props",
+                          "PDF plan set: top, front, side, isometric with dimension labels"],
+        note="Free gift: 3D blueprint plan, views, materials, modeling steps and prompt only. It does not render, model or export files for you.")
+
+# --------------------------------------------------------------- Unity Builder (free)
+def unity_builder(req: UnityRequest) -> UnityResponse:
+    return UnityResponse(
+        scene_plan=[f"Scene: {req.project} ({req.style}) — entry, dance floor, DJ booth, stage, chill zone",
+                    "Prefabs: Booth, SpeakerStack, TrussLight, LaserBeam, CrowdAgent, LEDWall, Bar",
+                    "Lighting: baked ambient + real-time spot/beam lights with light cookies",
+                    "Audio: AudioSource at booth, spatial blend, mixer groups Music/Voice/FX/UI",
+                    "Timeline: intro, build, drop, breakdown cues synced to BPM"],
+        scripts=["BpmClock.cs: beat events from BPM, drives lights, crowd bounce and LED pulses",
+                 "CrowdAgent.cs: simple steering + bounce on beat, LOD by distance",
+                 "LaserRig.cs: rotate/sweep beams, color palette, strobe safety limiter",
+                 "DjBoothInteract.cs: grab faders/buttons in XR, haptics on beat drop",
+                 "ShowDirector.cs: cue list, scene states, emergency house-light override"],
+        xr_setup=[f"Platform target: {req.platform}; use OpenXR + XR Interaction Toolkit",
+                  "Quest: single-pass instanced rendering, foveated rendering, 72/90 Hz target",
+                  "Comfort: teleport + snap turn options, vignette on smooth move, seated mode",
+                  "Meta glasses/AR companion: lightweight overlay scene, voice-first, no heavy shaders"],
+        optimization=["Keep draw calls low: GPU instancing for crowd and lights, texture atlases",
+                      "Bake static lighting; limit real-time shadow-casting lights to 1-2",
+                      "LOD groups on booth/stacks; occlusion culling for backstage/bar zones",
+                      "Profile with Unity Profiler on device, not only in editor"],
+        build_checklist=["Android/Quest build: IL2CPP, ARM64, Vulkan, correct package id and icons",
+                         "PC build: resolution/quality presets, controller + keyboard fallback",
+                         "Test on real headset: frame rate, comfort, audio sync, recentering",
+                         "Store assets: screenshots, trailer, privacy policy, age rating"],
+        note="Free gift: Unity scene/script/XR/optimization plan with example architecture only. It does not build, compile or deploy a Unity project or headset app.")
+
+# --------------------------------------------------------------- Meta Glasses AR (free)
+def glasses_ar(req: GlassesRequest) -> GlassesResponse:
+    return GlassesResponse(
+        concept=f"{req.experience} on {req.device}: a voice-first AR radio layer for {req.context}. The glasses listen, show tiny glanceable cards, and never block the real party.",
+        ux_flow=["Wake: voice command or tap starts CYCLONE FM mode",
+                 "Glance card: now playing vibe, BPM and energy — never the surprise artist/track",
+                 "Crowd cue: haptic/audio nudge before the drop, host voice in ear",
+                 "Capture: hands-free photo/video of the booth, auto-caption for social",
+                 "Exit: one tap stops overlay and recording indicators stay honest"],
+        gestures=["Voice: 'POFI, start the show', 'POFI, crowd energy?', 'POFI, capture this'",
+                  "Tap: confirm / next card; long-press: stop overlay",
+                  "Head nod/shake: yes/no only when a question is on screen",
+                  "Phone fallback: full controls, text input and accessibility settings"],
+        prototype_steps=["Prototype 1: phone AR overlay with BPM/energy card and voice commands",
+                         "Prototype 2: glasses audio-only host + capture, test battery and latency",
+                         "Prototype 3: glanceable display cards, brightness and readability in dark venue",
+                         "Field test: 10 users, measure comfort, privacy understanding and drop-cue timing"],
+        privacy_safety=["Recording light always visible; announce recording in venue signage",
+                        "No face recognition, no identifying strangers, no secret recording",
+                        "Location and audio processed with consent; easy delete of captures",
+                        "Never overlay while driving; keep field of view clear and text minimal"],
+        note="Free gift: Meta glasses / AR experience concept, UX, gestures and prototype plan only. It does not deploy to glasses, access cameras or bypass platform rules.")
+
+# --------------------------------------------------------------- Connector Hub (paid)
+PLATFORMS = {
+ "android": ("Android", "POFI companion app / Tasker / HTTP Shortcuts -> HTTPS or local WebSocket; Android TV uses ADB only with owner pairing"),
+ "ios": ("iOS", "Shortcuts + App Intents / HomeKit scenes -> HTTPS webhook; no background control without user-approved automation"),
+ "linux": ("Linux", "systemd user service + D-Bus / MQTT / REST on localhost; SSH only with key auth and explicit enable"),
+ "macos": ("macOS", "Shortcuts + AppleScript/JXA bridge behind a local signed helper; TCC permissions granted by owner"),
+ "mac": ("macOS", "Shortcuts + AppleScript/JXA bridge behind a local signed helper; TCC permissions granted by owner"),
+ "tizen": ("Samsung Tizen TV", "SmartThings API / Samsung TV WebSocket remote protocol with pairing token; Wake-on-LAN for power-on"),
+ "roku": ("Roku TV", "Roku External Control Protocol (ECP) REST on LAN port 8060: /keypress, /launch, /query; no cloud needed"),
+ "windows": ("Windows", "PowerShell remoting / WinRM or local agent service + REST; firewall rule scoped to LAN only"),
+ "chromeos": ("ChromeOS", "PWA / Chrome extension + Web Bluetooth/WebUSB where permitted; HTTPS webhook for the rest"),
+ "chrome os": ("ChromeOS", "PWA / Chrome extension + Web Bluetooth/WebUSB where permitted; HTTPS webhook for the rest"),
+}
+SENSITIVE = ("delete","erase","format","pay","buy","purchase","password","secret","unlock","factory reset","wipe","install","disable security","transfer money")
+def connector_hub(req: ConnectorRequest) -> ConnectorResponse:
+    blob = _norm(req.device + " " + req.target)
+    matched = []
+    for key,(name,route) in PLATFORMS.items():
+        if key in blob and name not in [m[0] for m in matched]: matched.append((name,route))
+    if not matched: matched=[("Android",PLATFORMS["android"][1]),("iOS",PLATFORMS["ios"][1]),("Roku TV",PLATFORMS["roku"][1])]
+    sensitive = any(w in _norm(req.command) for w in SENSITIVE)
+    names = ", ".join(m[0] for m in matched)
+    return ConnectorResponse(
+        summary=f"POFI Connector Hub route for '{req.command}' from {req.device} to {req.target} ({names}) on {req.network}. One command in, one verified route out — local-first, cloud only as fallback.",
+        protocol_route=[f"{name}: {route}" for name,route in matched]+[
+            "Hub core: MQTT topics pofi/device/<id>/command and pofi/device/<id>/state, plus REST POST /command with idempotency key",
+            "Discovery: mDNS/Bonjour _pofi._tcp on LAN; pairing code shown on target screen, never a shared password",
+            "Fallback order: LAN direct -> local hub -> encrypted relay; every hop ACKs with state, no fire-and-forget"],
+        api_plan=["POST /pair {device, platform, pairing_code} -> scoped token (least privilege, revocable)",
+                  "POST /command {target, action, params, idempotency_key, confirm_token?} -> {status, state, latency_ms}",
+                  "GET /devices and GET /state/<id> for the control dashboard; WebSocket /events for live state",
+                  "Agent-to-agent: ConnectorRequest -> ConnectorResponse, so Morty can delegate device control to specialists"],
+        shortcuts=["Voice: 'POFI, start the show' -> radio + lights + TV scene in one confirmed macro",
+                   "Phone widget / watch tap: play-pause, volume, next scene; long-press = stop everything",
+                   "Keyboard: Ctrl/Cmd+Alt+P opens POFI command palette on Windows/macOS/Linux/ChromeOS",
+                   "TV remote: Roku/Tizen channel shortcut launches POFI hub screen with big-type status"],
+        integration_steps=["1) Install the small POFI connector on each target (app, PWA or local service); keep it LAN-only by default",
+                           "2) Pair each device with the on-screen code; name it (studio-mac, living-tv) and set allowed actions",
+                           "3) Map commands to actions per platform, test read-only state first, then safe actions (play/volume)",
+                           "4) Add macros/scenes, then sensitive actions last with confirmation; log every command with result",
+                           "5) Verify offline: kill internet, LAN control must still work; then enable relay only if you need remote"],
+        security=["Least privilege per device token; revoke in one tap; tokens never leave the LAN unencrypted",
+                  "Sensitive actions (delete, pay, unlock, install, factory reset) always stop for explicit owner confirmation",
+                  "No port forwarding by default; remote access via encrypted relay/VPN only, with audit log",
+                  "Surprise rule stays: radio announcements never reveal the surprise artist/track"],
+        confirmation_required=sensitive,
+        note=("STOP: this command is sensitive and needs explicit owner confirmation before any integration runs it. " if sensitive else "")+"Paid POFI Connector Hub: universal control protocol, routes, API and integration plan for Android, iOS, Linux, macOS, Tizen, Roku TV, Windows and ChromeOS. It does not control real devices by itself; control happens only through your installed, paired integrations.")
+
 
 import json
 import re
@@ -1701,6 +1981,104 @@ def plugin_desde_texto(texto: str) -> str:
     return ("🧩 POFI Plugin Rack — FREE" + sec("Recommendations", r.recommendations)
             + sec("Free alternatives", r.free_alternatives) + sec("Accessories", r.accessories)
             + sec("Buying order", r.buying_order) + f"\n\n{r.note}")
+
+def architecture_desde_texto(texto: str) -> str:
+            if texto.strip().startswith("{"):
+        req = _json_req(texto, ArchitectureRequest)
+    else:
+        kv = _kv(texto)
+        req = ArchitectureRequest(space=kv.get("space", "warehouse rave venue"),
+            purpose=kv.get("purpose", "DJ stage, dance floor, bar and chill zone"),
+            width_m=float(kv.get("width_m", kv.get("width", 30))),
+            depth_m=float(kv.get("depth_m", kv.get("depth", 20))),
+            capacity=int(kv.get("capacity", 600)), style=kv.get("style", "industrial acid rave"))
+    r = architecture_planner(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🏗️ POFI Architecture Planner — FREE\nConcept: " + r.concept
+            + sec("Layout", r.layout) + sec("Measurements", r.measurements)
+            + sec("Flow", r.flow) + sec("Safety", r.safety) + f"\n\n{r.note}")
+
+def stage_desde_texto(texto: str) -> str:
+            if texto.strip().startswith("{"):
+        req = _json_req(texto, StageRequest)
+    else:
+        kv = _kv(texto)
+        req = StageRequest(event=kv.get("event", "CYCLONE FM warehouse rave"),
+            venue=kv.get("venue", "warehouse"), capacity=int(kv.get("capacity", 600)),
+            stage_width_m=float(kv.get("stage_width_m", kv.get("stage_width", 8))),
+            show=kv.get("show", "DJ, lasers, LED wall, haze"))
+    r = stage_montage(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🎪 POFI Stage Montage — FREE" + sec("Rig", r.rig) + sec("Lighting", r.lighting)
+            + sec("Sound", r.sound) + sec("Schedule", r.schedule)
+            + sec("Safety checklist", r.safety_checklist) + f"\n\n{r.note}")
+
+def blueprint_desde_texto(texto: str) -> str:
+            if texto.strip().startswith("{"):
+        req = _json_req(texto, BlueprintRequest)
+    else:
+        kv = _kv(texto)
+        req = BlueprintRequest(project=kv.get("project", "POFI DJ booth and stage"),
+            style=kv.get("style", "industrial ultraviolet cyan"),
+            width_m=float(kv.get("width_m", kv.get("width", 8))),
+            depth_m=float(kv.get("depth_m", kv.get("depth", 5))),
+            height_m=float(kv.get("height_m", kv.get("height", 4))),
+            tool=kv.get("tool", "Blender"))
+    r = blueprint_3d(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("📐 POFI 3D Blueprint — FREE" + sec("Views", r.views) + sec("Dimensions", r.dimensions)
+            + sec("Materials", r.materials) + sec("Modeling steps", r.modeling_steps)
+            + f"\n\nModel prompt:\n{r.model_prompt}" + sec("Export checklist", r.export_checklist)
+            + f"\n\n{r.note}")
+
+def unity_desde_texto(texto: str) -> str:
+            if texto.strip().startswith("{"):
+        req = _json_req(texto, UnityRequest)
+    else:
+        kv = _kv(texto)
+        req = UnityRequest(project=kv.get("project", "POFI virtual rave club"),
+            platform=kv.get("platform", "Meta Quest and PC"),
+            features=kv.get("features", "DJ booth, crowd, lasers, music sync, avatar"),
+            style=kv.get("style", "acid warehouse"))
+    r = unity_builder(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🎮 POFI Unity Builder — FREE" + sec("Scene plan", r.scene_plan)
+            + sec("Scripts", r.scripts) + sec("XR setup", r.xr_setup)
+            + sec("Optimization", r.optimization) + sec("Build checklist", r.build_checklist)
+            + f"\n\n{r.note}")
+
+def glasses_desde_texto(texto: str) -> str:
+            if texto.strip().startswith("{"):
+        req = _json_req(texto, GlassesRequest)
+    else:
+        kv = _kv(texto)
+        req = GlassesRequest(experience=kv.get("experience", "CYCLONE FM live AR radio overlay"),
+            device=kv.get("device", "Meta glasses"), context=kv.get("context", "rave, DJ set, city walk"),
+            interaction=kv.get("interaction", "voice, tap, head movement"))
+    r = glasses_ar(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🕶️ POFI Meta Glasses AR — FREE\nConcept: " + r.concept
+            + sec("UX flow", r.ux_flow) + sec("Gestures and voice", r.gestures)
+            + sec("Prototype steps", r.prototype_steps) + sec("Privacy and safety", r.privacy_safety)
+            + f"\n\n{r.note}")
+
+def connector_desde_texto(texto: str) -> str:
+            if texto.strip().startswith("{"):
+        req = _json_req(texto, ConnectorRequest)
+    else:
+        kv = _kv(texto)
+        req = ConnectorRequest(device=kv.get("device", "Android phone"),
+            command=kv.get("command", "start the radio show and announce the surprise"),
+            target=kv.get("target", "living room TV and studio Mac"),
+            network=kv.get("network", "same Wi-Fi, local-first"),
+            context=kv.get("context", "CYCLONE FM studio"))
+    r = connector_hub(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🔌 POFI Connector Hub — 12 credits\n" + r.summary
+            + sec("Protocol route", r.protocol_route) + sec("API plan", r.api_plan)
+            + sec("Shortcuts", r.shortcuts) + sec("Integration steps", r.integration_steps)
+            + sec("Security", r.security)
+            + f"\n\nConfirmation required: {'yes' if r.confirmation_required else 'no'}\n{r.note}")
 
 
 import os

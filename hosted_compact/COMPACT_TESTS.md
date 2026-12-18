@@ -66,3 +66,12 @@ Nothing was published.
 - `task_agent.py` — tasks, priorities, owners, verification, risks.
 - `voice_assistant.py` — intent, safe action, confirmation, spoken reply.
 - Result: `ALL_AUTONOMOUS_COMPACT_OK`; pytest 17 passed.
+
+## Free architecture / 3D / Unity / AR gift agents
+- `architecture_planner.py` (7,644 bytes) — layout, measurements, flow, safety.
+- `stage_montage.py` (7,557 bytes) — rig, lighting, sound, schedule, safety.
+- `blueprint_3d.py` (8,013 bytes) — views, dimensions, materials, prompt, export.
+- `unity_builder.py` (7,448 bytes) — scene, scripts, XR, optimization, build.
+- `glasses_ar.py` (7,133 bytes) — UX, gestures, prototype, privacy.
+- Imported/built with 2 protocols each; FREE example prompts verified.
+- Result: `ALL_FREE_ARCHITECTURE_COMPACT_OK`; pytest 21 passed.

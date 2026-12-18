@@ -241,3 +241,58 @@ def test_free_gift_agents_construct():
     for agente in (a19, a20, a21):
         assert agente.address.startswith("agent1")
         assert len(agente.protocols) >= 2
+
+def test_free_architecture_agents_logic_and_chat():
+    from pofi_radio.chat import (architecture_desde_texto, blueprint_desde_texto,
+        glasses_desde_texto, stage_desde_texto, unity_desde_texto)
+    from pofi_radio.logic import (architecture_planner, blueprint_3d, glasses_ar,
+        stage_montage, unity_builder)
+    from pofi_radio.models import (ArchitectureRequest, BlueprintRequest,
+        GlassesRequest, StageRequest, UnityRequest)
+    a = architecture_planner(ArchitectureRequest(width_m=30, depth_m=20, capacity=600))
+    assert "600 m2" in " ".join(a.measurements) and "licensed architect" in a.note
+    s = stage_montage(StageRequest(capacity=600, stage_width_m=8))
+    assert s.rig and s.lighting and s.sound and "qualified professionals" in s.note
+    b = blueprint_3d(BlueprintRequest(width_m=8, depth_m=5, height_m=4, tool="Blender"))
+    assert "8 m wide x 5 m deep x 4 m high" in " ".join(b.dimensions)
+    assert "does not render" in b.note and b.model_prompt
+    u = unity_builder(UnityRequest(platform="Meta Quest and PC"))
+    assert any("BpmClock.cs" in x for x in u.scripts) and "does not build" in u.note
+    g = glasses_ar(GlassesRequest(device="Meta glasses"))
+    assert g.ux_flow and g.gestures and "does not deploy" in g.note
+    assert "Architecture Planner" in architecture_desde_texto("space=warehouse rave venue, width_m=30, depth_m=20, capacity=600")
+    assert "Stage Montage" in stage_desde_texto("event=CYCLONE FM warehouse rave, capacity=600, stage_width_m=8")
+    assert "3D Blueprint" in blueprint_desde_texto("project=POFI DJ booth, width_m=8, depth_m=5, height_m=4, tool=Blender")
+    assert "Unity Builder" in unity_desde_texto("project=POFI virtual rave club, platform=Meta Quest and PC")
+    assert "Meta Glasses AR" in glasses_desde_texto("experience=CYCLONE FM live AR overlay, device=Meta glasses")
+
+def test_free_architecture_agents_construct():
+    from agents.architecture_planner_agent import agent as a22
+    from agents.blueprint_3d_agent import agent as a24
+    from agents.glasses_ar_agent import agent as a26
+    from agents.stage_montage_agent import agent as a23
+    from agents.unity_builder_agent import agent as a25
+    for agente in (a22, a23, a24, a25, a26):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2
+
+def test_connector_hub_logic_and_chat():
+    from pofi_radio.chat import connector_desde_texto
+    from pofi_radio.logic import connector_hub
+    from pofi_radio.models import ConnectorRequest
+    r = connector_hub(ConnectorRequest(device="Android phone", command="start the radio show",
+        target="Roku TV, Samsung Tizen, Windows PC, ChromeOS laptop, Linux box, iOS tablet, macOS studio"))
+    joined = " ".join(r.protocol_route)
+    for name in ("Android","iOS","Linux","macOS","Tizen","Roku","Windows","ChromeOS"):
+        assert name in joined
+    assert r.api_plan and r.shortcuts and r.integration_steps and r.security
+    assert r.confirmation_required is False
+    assert "does not control real devices" in r.note
+    s = connector_hub(ConnectorRequest(command="delete files and pay invoice"))
+    assert s.confirmation_required is True and "explicit owner confirmation" in s.note
+    assert "Connector Hub" in connector_desde_texto("device=Android phone, command=start the radio show, target=Roku TV and macOS studio")
+
+def test_connector_hub_agent_constructs():
+    from agents.connector_hub_agent import agent
+    assert agent.address.startswith("agent1")
+    assert len(agent.protocols) >= 2

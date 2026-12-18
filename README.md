@@ -270,3 +270,49 @@ budget=free, use=mixing mastering vocals, daw=ableton, level=producer
 ```
 Compact hosted files: `hosted_compact/loop_library.py`,
 `hosted_compact/preset_pack.py`, `hosted_compact/plugin_rack.py`.
+
+## Free gift agents: architecture, stage, 3D, Unity and Meta glasses AR
+
+Five free POFI gift agents for venues, stages, 3D design, Unity XR and
+Meta glasses / augmented reality. Honest limit: plans, checklists and
+example code architecture only; they do not stamp architectural designs,
+rig stages, render 3D, build Unity projects or deploy to glasses.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Architecture Planner** | Venue/stage layout, measurements, people flow, safety concept | Free | 8122 |
+| **POFI Stage Montage** | DJ stage rig, lighting, sound, schedule, safety checklist | Free | 8123 |
+| **POFI 3D Blueprint** | 3D views, dimensions, materials, modeling steps, prompt, export | Free | 8124 |
+| **POFI Unity Builder** | Unity scene, C# scripts, Meta Quest XR, optimization, build | Free | 8125 |
+| **POFI Meta Glasses AR** | Glasses/AR UX, voice, gestures, prototype, privacy | Free | 8126 |
+
+Test prompts:
+```text
+space=warehouse rave venue, width_m=30, depth_m=20, capacity=600, style=industrial acid rave
+event=CYCLONE FM warehouse rave, venue=warehouse, capacity=600, stage_width_m=8
+project=POFI DJ booth and stage, style=industrial ultraviolet cyan, width_m=8, depth_m=5, height_m=4, tool=Blender
+project=POFI virtual rave club, platform=Meta Quest and PC, style=acid warehouse
+experience=CYCLONE FM live AR radio overlay, device=Meta glasses, context=rave
+```
+Compact hosted files: `hosted_compact/architecture_planner.py`,
+`hosted_compact/stage_montage.py`, `hosted_compact/blueprint_3d.py`,
+`hosted_compact/unity_builder.py`, `hosted_compact/glasses_ar.py`.
+
+## Paid agent: POFI Connector Hub (universal control)
+
+One control hub for every screen Cyclone owns. Device + command in;
+protocol route, API plan, shortcuts, integration steps and security
+out. Local-first: LAN direct, local hub, encrypted relay only as
+fallback. Honest limit: plan/protocol only — it does not control real
+devices by itself; control happens through your installed, paired
+integrations, and sensitive actions stop for owner confirmation.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Connector Hub** | Universal control route/API/shortcuts for Android, iOS, Linux, macOS, Tizen, Roku TV, Windows, ChromeOS | 12 credits | 8127 |
+
+Test prompt:
+```text
+device=Android phone, command=start the radio show, target=Roku TV and macOS studio, network=same Wi-Fi
+```
+Compact hosted file: `hosted_compact/connector_hub.py`.
