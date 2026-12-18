@@ -78,3 +78,27 @@ def test_tres_agentes_se_construyen_con_chat_protocol():
         assert agente.address.startswith("agent1")
         # chat protocol + structured protocol included
         assert len(agente.protocols) >= 2, agente.name
+
+
+def test_new_agents_logic_and_chat():
+    from pofi_radio.chat import crowd_desde_texto, jingle_desde_texto, promo_desde_texto
+    from pofi_radio.logic import crowd_reader, jingle_hook, promo_writer
+    from pofi_radio.models import CrowdRequest, JingleRequest, PromoRequest
+    j = jingle_hook(JingleRequest(surprise_artist="Skrillex", surprise_track="Bangarang"))
+    assert j.surprise_protected and "skrillex" not in (j.hook + j.slogan).lower()
+    c = crowd_reader(CrowdRequest(crowd_size=600, energy=7))
+    assert "hot" in c.crowd_state and c.next_move
+    pr = promo_writer(PromoRequest(surprise_artist="Skrillex"))
+    assert pr.surprise_protected and "skrillex" not in pr.promo_copy.lower()
+    assert "Jingle Hook" in jingle_desde_texto("brand=CYCLONE FM, vibe=acid, genre=dubstep, city=San Francisco")
+    assert "Crowd Reader" in crowd_desde_texto("crowd_size=600, energy=7, time=midnight, vibe=acid, genre=dubstep")
+    assert "Promo Writer" in promo_desde_texto("event=CYCLONE FM live, city=San Francisco, genre=dubstep, vibe=acid, date=tonight")
+
+
+def test_new_agents_construct():
+    from agents.crowd_reader_agent import agent as a5
+    from agents.jingle_hook_agent import agent as a4
+    from agents.promo_writer_agent import agent as a6
+    for agente in (a4, a5, a6):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2

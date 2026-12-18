@@ -69,3 +69,56 @@ class SetResponse(Model):
     transiciones: list[Transicion]
     duracion_total_min: float
     avisos: list[str]
+
+
+# ---------- Jingle Hook ----------
+class JingleRequest(Model):
+    brand: str = Field(default="CYCLONE FM")
+    vibe: str = Field(default="acid")
+    genre: str = Field(default="dubstep")
+    city: str = Field(default="San Francisco")
+    surprise_artist: str = ""
+    surprise_track: str = ""
+
+
+class JingleResponse(Model):
+    hook: str
+    slogan: str
+    chant: str
+    surprise_protected: bool
+
+
+# ---------- Crowd Reader ----------
+class CrowdRequest(Model):
+    crowd_size: int = Field(default=300, ge=0, le=1000000)
+    energy: int = Field(default=6, ge=1, le=10)
+    time: str = Field(default="midnight")
+    vibe: str = Field(default="acid")
+    genre: str = Field(default="dubstep")
+
+
+class CrowdResponse(Model):
+    crowd_state: str
+    next_move: str
+    bpm_shift: str
+    host_cue: str
+    risk: str
+
+
+# ---------- Promo Writer ----------
+class PromoRequest(Model):
+    event: str = Field(default="CYCLONE FM live")
+    city: str = Field(default="San Francisco")
+    genre: str = Field(default="dubstep")
+    vibe: str = Field(default="acid")
+    date: str = Field(default="tonight")
+    surprise_artist: str = ""
+    surprise_track: str = ""
+
+
+class PromoResponse(Model):
+    headline: str
+    promo_copy: str
+    social_caption: str
+    hashtags: list[str]
+    surprise_protected: bool

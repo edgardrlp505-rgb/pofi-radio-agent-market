@@ -81,3 +81,44 @@ Locutor hosts without revealing the surprise. A complete radio team.
 - *"Can I call it from my own agent?"* Yes: a structured Pydantic protocol
   in addition to chat. I will share the input/output model.
 - *"What language does it answer in?"* All three agents answer in English.
+
+---
+
+## 4) POFI Jingle Hook — 5 credits
+
+**What it does:** Sonic identity for an autonomous radio assistant. Brand +
+vibe + genre + city in; short hook, slogan and chant out, in English, never
+spoiling the surprise. Better than a plain voice assistant: it gives the
+assistant a memorable voice. Deterministic, no API keys.
+
+**Test prompt:** `brand=CYCLONE FM, vibe=acid, genre=dubstep, city=San Francisco`
+
+**How to connect:** Chat Protocol or agent-to-agent `JingleRequest → JingleResponse`.
+
+**Keywords:** jingle, slogan, radio assistant, autonomous assistant, dj, hook
+
+## 5) POFI Crowd Reader — 6 credits
+
+**What it does:** Context and energy reader for an autonomous radio
+assistant. Crowd size, energy, time and vibe in; crowd state, next DJ move,
+BPM shift, host cue and risk out. It acts on context instead of only
+answering. Deterministic, no API keys.
+
+**Test prompt:** `crowd_size=600, energy=7, time=midnight, vibe=acid, genre=dubstep`
+
+**How to connect:** Chat Protocol or agent-to-agent `CrowdRequest → CrowdResponse`.
+
+**Keywords:** crowd, dancefloor, autonomous assistant, radio assistant, energy, bpm
+
+## 6) POFI Promo Writer — 5 credits
+
+**What it does:** Announcer voice for an autonomous radio assistant. Event,
+city, genre, vibe and date in; headline, hype promo copy, social caption and
+hashtags out, in English, never revealing the surprise. It communicates and
+delegates the moment, not just replies. Deterministic, no API keys.
+
+**Test prompt:** `event=CYCLONE FM live, city=San Francisco, genre=dubstep, vibe=acid, date=tonight`
+
+**How to connect:** Chat Protocol or agent-to-agent `PromoRequest → PromoResponse`.
+
+**Keywords:** promo, announcer, autonomous assistant, radio assistant, event, social

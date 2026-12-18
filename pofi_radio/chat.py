@@ -10,8 +10,9 @@ import json
 import re
 import unicodedata
 
-from .logic import locutor, set_producer, trend_scout
-from .models import LocutorRequest, SetRequest, Track, TrendRequest
+from .logic import crowd_reader, jingle_hook, locutor, promo_writer, set_producer, trend_scout
+from .models import (CrowdRequest, JingleRequest, LocutorRequest, PromoRequest,
+                     SetRequest, Track, TrendRequest)
 
 GENEROS = ["uk garage", "bass house", "dubstep", "hyperpop", "techno",
            "house", "trap", "drum and bass", "edm"]
@@ -143,3 +144,58 @@ def set_desde_texto(texto: str) -> str:
         salida.append("\n⚠️ Warnings:")
         salida += [f"• {a}" for a in r.avisos]
     return "\n".join(salida)
+
+
+def jingle_desde_texto(texto: str) -> str:
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, JingleRequest)
+    else:
+        kv = _kv(texto)
+        req = JingleRequest(
+            brand=kv.get("brand", "CYCLONE FM"),
+            vibe=kv.get("vibe", "acid"),
+            genre=kv.get("genre", kv.get("genero", "dubstep")),
+            city=kv.get("city", kv.get("ciudad", "San Francisco")),
+            surprise_artist=kv.get("surprise_artist", ""),
+            surprise_track=kv.get("surprise_track", ""),
+        )
+    r = jingle_hook(req)
+    return (f"🎵 Jingle Hook\nHook: “{r.hook}”\nSlogan: {r.slogan}\n"
+            f"Chant: {r.chant}\nSurprise protected: {'yes' if r.surprise_protected else 'check'}")
+
+
+def crowd_desde_texto(texto: str) -> str:
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, CrowdRequest)
+    else:
+        kv = _kv(texto)
+        req = CrowdRequest(
+            crowd_size=int(kv.get("crowd_size", kv.get("crowd", 300))),
+            energy=int(kv.get("energy", kv.get("energia", 6))),
+            time=kv.get("time", "midnight"),
+            vibe=kv.get("vibe", "acid"),
+            genre=kv.get("genre", kv.get("genero", "dubstep")),
+        )
+    r = crowd_reader(req)
+    return (f"👥 Crowd Reader\nState: {r.crowd_state}\nNext move: {r.next_move}\n"
+            f"BPM shift: {r.bpm_shift}\nHost cue: “{r.host_cue}”\nRisk: {r.risk}")
+
+
+def promo_desde_texto(texto: str) -> str:
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, PromoRequest)
+    else:
+        kv = _kv(texto)
+        req = PromoRequest(
+            event=kv.get("event", "CYCLONE FM live"),
+            city=kv.get("city", kv.get("ciudad", "San Francisco")),
+            genre=kv.get("genre", kv.get("genero", "dubstep")),
+            vibe=kv.get("vibe", "acid"),
+            date=kv.get("date", "tonight"),
+            surprise_artist=kv.get("surprise_artist", ""),
+            surprise_track=kv.get("surprise_track", ""),
+        )
+    r = promo_writer(req)
+    return (f"📣 Promo Writer\nHeadline: {r.headline}\n\n{r.promo_copy}\n\n"
+            f"Social caption: {r.social_caption}\n{' '.join(r.hashtags)}\n"
+            f"Surprise protected: {'yes' if r.surprise_protected else 'check'}")

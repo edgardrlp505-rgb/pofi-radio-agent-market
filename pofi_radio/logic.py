@@ -18,6 +18,12 @@ from .models import (
     Transicion,
     TrendRequest,
     TrendResponse,
+    JingleRequest,
+    JingleResponse,
+    CrowdRequest,
+    CrowdResponse,
+    PromoRequest,
+    PromoResponse,
 )
 
 
@@ -293,3 +299,88 @@ def set_producer(req: SetRequest) -> SetResponse:
         duracion_total_min=round(sum(t.duracion_seg for t in orden) / 60, 1),
         avisos=avisos,
     )
+
+
+# --------------------------------------------------------------- Jingle Hook
+def _protect(text: str, secrets) -> tuple[str, bool]:
+    protected = True
+    for secret in secrets:
+        if secret and _norm(secret) in _norm(text):
+            protected = False
+            text = re.sub(re.escape(secret), "the surprise", text, flags=re.I)
+    return text, protected
+
+
+def jingle_hook(req: JingleRequest) -> JingleResponse:
+    seed = f"{req.brand}|{req.vibe}|{req.genre}|{req.city}"
+    hooks = [
+        f"{req.brand}, turn it up: {req.genre} pressure with a {req.vibe} twist",
+        f"From {req.city} to the whole floor, {req.brand} brings the {req.vibe} heat",
+        f"{req.brand} locked in, bass up, surprise still sealed",
+        f"One signal, one floor, {req.brand} more acidic than lemon in the morning",
+    ]
+    slogans = [
+        f"{req.brand}: lemon juice for your ears",
+        f"{req.brand}: where the surprise stays locked",
+        f"{req.brand}: {req.city} bass, no warning",
+        f"{req.brand}: turn it up, do not move",
+    ]
+    hook = _pick(seed + "h", hooks, 1)[0]
+    slogan = _pick(seed + "s", slogans, 1)[0]
+    chant = f"{req.brand.upper()}! {req.brand.upper()}! Bass up, hands up!"
+    secrets = (req.surprise_artist, req.surprise_track)
+    hook, p1 = _protect(hook, secrets)
+    slogan, p2 = _protect(slogan, secrets)
+    chant, p3 = _protect(chant, secrets)
+    return JingleResponse(hook=hook, slogan=slogan, chant=chant,
+                          surprise_protected=p1 and p2 and p3)
+
+
+# -------------------------------------------------------------- Crowd Reader
+def crowd_reader(req: CrowdRequest) -> CrowdResponse:
+    size = "packed" if req.crowd_size >= 800 else "healthy" if req.crowd_size >= 200 else "intimate"
+    if req.energy <= 3:
+        state = f"{size} floor, energy low at {req.energy}/10"
+        move = "play a familiar vocal hook, shorten transitions, and invite hands up before the next drop"
+        bpm = "+2 to +4 BPM"
+        risk = "do not burn the peak track yet; rebuild trust first"
+    elif req.energy <= 6:
+        state = f"{size} floor, energy building at {req.energy}/10"
+        move = "raise pressure with a rolling bassline, then a fake drop into the real hit"
+        bpm = "+1 to +3 BPM"
+        risk = "avoid a long breakdown; keep the floor moving"
+    elif req.energy <= 8:
+        state = f"{size} floor, energy hot at {req.energy}/10"
+        move = "ride the peak for two tracks, then give a melodic breather without losing the groove"
+        bpm = "hold BPM, add contrast"
+        risk = "watch fatigue; contrast beats more volume"
+    else:
+        state = f"{size} floor, energy maximum at {req.energy}/10"
+        move = "drop the guarded surprise now, then land with a groovy exit track"
+        bpm = "hold BPM, then -2 BPM on landing"
+        risk = "peak cannot last; plan the landing before the floor crashes"
+    cue = f"{req.time} in the booth: {req.vibe} {req.genre}, hands up, surprise stays locked until it drops."
+    return CrowdResponse(crowd_state=state, next_move=move, bpm_shift=bpm,
+                         host_cue=cue, risk=risk)
+
+
+# -------------------------------------------------------------- Promo Writer
+def promo_writer(req: PromoRequest) -> PromoResponse:
+    seed = f"{req.event}|{req.city}|{req.genre}|{req.vibe}|{req.date}"
+    headlines = [
+        f"{req.city}, {req.event} is coming in {req.vibe}",
+        f"{req.event}: {req.genre} pressure, surprise locked",
+        f"One night, one floor: {req.event} in {req.city}",
+    ]
+    headline = _pick(seed + "h", headlines, 1)[0]
+    copy = (f"{req.date} in {req.city}: {req.event} brings {req.vibe} {req.genre}, "
+            f"heavy bass, clean transitions and a guarded surprise nobody gets to spoil. "
+            f"Come early, stay locked in, and do not move when the drop lands.")
+    caption = f"{req.city} — {req.event} {req.date}. {req.vibe} {req.genre}, bass up, surprise locked. 🎧🔥"
+    tags = ["#POFI", "#CYCLONEFM", "#DJLOPZY", f"#{req.genre.replace(' ', '')}", f"#{req.city.replace(' ', '')}"]
+    secrets = (req.surprise_artist, req.surprise_track)
+    headline, p1 = _protect(headline, secrets)
+    copy, p2 = _protect(copy, secrets)
+    caption, p3 = _protect(caption, secrets)
+    return PromoResponse(headline=headline, promo_copy=copy, social_caption=caption,
+                         hashtags=tags, surprise_protected=p1 and p2 and p3)

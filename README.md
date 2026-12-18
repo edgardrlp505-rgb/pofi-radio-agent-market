@@ -139,3 +139,26 @@ run_all.py     Bureau with all 3 agents
 
 The host copy **never** reveals the next artist or track: it is a surprise
 (a real CYCLONE FM rule). The agent enforces it in code and in tests.
+
+## New sellable agents: autonomous radio assistant team
+
+Three more agents, built as parts of an autonomous radio assistant with
+vitamins: not a plain voice assistant that only answers, but a team that
+remembers context, decides the next action, delegates agent-to-agent and
+announces the moment — always no-spoiler. No real Siri/Alexa integration is
+claimed; this is an Agentverse/ASI:One agent team.
+
+| Agent | Assistant role | Price | Local port |
+|---|---|---:|---:|
+| **POFI Jingle Hook** | Sonic identity: hook, slogan and chant | 5 credits | 8104 |
+| **POFI Crowd Reader** | Reads context/energy and decides the next action | 6 credits | 8105 |
+| **POFI Promo Writer** | Announces/communicates: promo, caption, hashtags | 5 credits | 8106 |
+
+Test prompts:
+```text
+brand=CYCLONE FM, vibe=acid, genre=dubstep, city=San Francisco
+crowd_size=600, energy=7, time=midnight, vibe=acid, genre=dubstep
+event=CYCLONE FM live, city=San Francisco, genre=dubstep, vibe=acid, date=tonight
+```
+Compact hosted files: `hosted_compact/jingle_hook.py`,
+`hosted_compact/crowd_reader.py`, `hosted_compact/promo_writer.py`.

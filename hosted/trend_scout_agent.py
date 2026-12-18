@@ -75,6 +75,59 @@ class SetResponse(Model):
     avisos: list[str]
 
 
+# ---------- Jingle Hook ----------
+class JingleRequest(Model):
+    brand: str = Field(default="CYCLONE FM")
+    vibe: str = Field(default="acid")
+    genre: str = Field(default="dubstep")
+    city: str = Field(default="San Francisco")
+    surprise_artist: str = ""
+    surprise_track: str = ""
+
+
+class JingleResponse(Model):
+    hook: str
+    slogan: str
+    chant: str
+    surprise_protected: bool
+
+
+# ---------- Crowd Reader ----------
+class CrowdRequest(Model):
+    crowd_size: int = Field(default=300, ge=0, le=1000000)
+    energy: int = Field(default=6, ge=1, le=10)
+    time: str = Field(default="midnight")
+    vibe: str = Field(default="acid")
+    genre: str = Field(default="dubstep")
+
+
+class CrowdResponse(Model):
+    crowd_state: str
+    next_move: str
+    bpm_shift: str
+    host_cue: str
+    risk: str
+
+
+# ---------- Promo Writer ----------
+class PromoRequest(Model):
+    event: str = Field(default="CYCLONE FM live")
+    city: str = Field(default="San Francisco")
+    genre: str = Field(default="dubstep")
+    vibe: str = Field(default="acid")
+    date: str = Field(default="tonight")
+    surprise_artist: str = ""
+    surprise_track: str = ""
+
+
+class PromoResponse(Model):
+    headline: str
+    promo_copy: str
+    social_caption: str
+    hashtags: list[str]
+    surprise_protected: bool
+
+
 import hashlib
 import re
 import unicodedata
@@ -355,6 +408,91 @@ def set_producer(req: SetRequest) -> SetResponse:
     )
 
 
+# --------------------------------------------------------------- Jingle Hook
+def _protect(text: str, secrets) -> tuple[str, bool]:
+    protected = True
+    for secret in secrets:
+        if secret and _norm(secret) in _norm(text):
+            protected = False
+            text = re.sub(re.escape(secret), "the surprise", text, flags=re.I)
+    return text, protected
+
+
+def jingle_hook(req: JingleRequest) -> JingleResponse:
+    seed = f"{req.brand}|{req.vibe}|{req.genre}|{req.city}"
+    hooks = [
+        f"{req.brand}, turn it up: {req.genre} pressure with a {req.vibe} twist",
+        f"From {req.city} to the whole floor, {req.brand} brings the {req.vibe} heat",
+        f"{req.brand} locked in, bass up, surprise still sealed",
+        f"One signal, one floor, {req.brand} more acidic than lemon in the morning",
+    ]
+    slogans = [
+        f"{req.brand}: lemon juice for your ears",
+        f"{req.brand}: where the surprise stays locked",
+        f"{req.brand}: {req.city} bass, no warning",
+        f"{req.brand}: turn it up, do not move",
+    ]
+    hook = _pick(seed + "h", hooks, 1)[0]
+    slogan = _pick(seed + "s", slogans, 1)[0]
+    chant = f"{req.brand.upper()}! {req.brand.upper()}! Bass up, hands up!"
+    secrets = (req.surprise_artist, req.surprise_track)
+    hook, p1 = _protect(hook, secrets)
+    slogan, p2 = _protect(slogan, secrets)
+    chant, p3 = _protect(chant, secrets)
+    return JingleResponse(hook=hook, slogan=slogan, chant=chant,
+                          surprise_protected=p1 and p2 and p3)
+
+
+# -------------------------------------------------------------- Crowd Reader
+def crowd_reader(req: CrowdRequest) -> CrowdResponse:
+    size = "packed" if req.crowd_size >= 800 else "healthy" if req.crowd_size >= 200 else "intimate"
+    if req.energy <= 3:
+        state = f"{size} floor, energy low at {req.energy}/10"
+        move = "play a familiar vocal hook, shorten transitions, and invite hands up before the next drop"
+        bpm = "+2 to +4 BPM"
+        risk = "do not burn the peak track yet; rebuild trust first"
+    elif req.energy <= 6:
+        state = f"{size} floor, energy building at {req.energy}/10"
+        move = "raise pressure with a rolling bassline, then a fake drop into the real hit"
+        bpm = "+1 to +3 BPM"
+        risk = "avoid a long breakdown; keep the floor moving"
+    elif req.energy <= 8:
+        state = f"{size} floor, energy hot at {req.energy}/10"
+        move = "ride the peak for two tracks, then give a melodic breather without losing the groove"
+        bpm = "hold BPM, add contrast"
+        risk = "watch fatigue; contrast beats more volume"
+    else:
+        state = f"{size} floor, energy maximum at {req.energy}/10"
+        move = "drop the guarded surprise now, then land with a groovy exit track"
+        bpm = "hold BPM, then -2 BPM on landing"
+        risk = "peak cannot last; plan the landing before the floor crashes"
+    cue = f"{req.time} in the booth: {req.vibe} {req.genre}, hands up, surprise stays locked until it drops."
+    return CrowdResponse(crowd_state=state, next_move=move, bpm_shift=bpm,
+                         host_cue=cue, risk=risk)
+
+
+# -------------------------------------------------------------- Promo Writer
+def promo_writer(req: PromoRequest) -> PromoResponse:
+    seed = f"{req.event}|{req.city}|{req.genre}|{req.vibe}|{req.date}"
+    headlines = [
+        f"{req.city}, {req.event} is coming in {req.vibe}",
+        f"{req.event}: {req.genre} pressure, surprise locked",
+        f"One night, one floor: {req.event} in {req.city}",
+    ]
+    headline = _pick(seed + "h", headlines, 1)[0]
+    copy = (f"{req.date} in {req.city}: {req.event} brings {req.vibe} {req.genre}, "
+            f"heavy bass, clean transitions and a guarded surprise nobody gets to spoil. "
+            f"Come early, stay locked in, and do not move when the drop lands.")
+    caption = f"{req.city} — {req.event} {req.date}. {req.vibe} {req.genre}, bass up, surprise locked. 🎧🔥"
+    tags = ["#POFI", "#CYCLONEFM", "#DJLOPZY", f"#{req.genre.replace(' ', '')}", f"#{req.city.replace(' ', '')}"]
+    secrets = (req.surprise_artist, req.surprise_track)
+    headline, p1 = _protect(headline, secrets)
+    copy, p2 = _protect(copy, secrets)
+    caption, p3 = _protect(caption, secrets)
+    return PromoResponse(headline=headline, promo_copy=copy, social_caption=caption,
+                         hashtags=tags, surprise_protected=p1 and p2 and p3)
+
+
 import json
 import re
 import unicodedata
@@ -490,6 +628,61 @@ def set_desde_texto(texto: str) -> str:
         salida.append("\n⚠️ Warnings:")
         salida += [f"• {a}" for a in r.avisos]
     return "\n".join(salida)
+
+
+def jingle_desde_texto(texto: str) -> str:
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, JingleRequest)
+    else:
+        kv = _kv(texto)
+        req = JingleRequest(
+            brand=kv.get("brand", "CYCLONE FM"),
+            vibe=kv.get("vibe", "acid"),
+            genre=kv.get("genre", kv.get("genero", "dubstep")),
+            city=kv.get("city", kv.get("ciudad", "San Francisco")),
+            surprise_artist=kv.get("surprise_artist", ""),
+            surprise_track=kv.get("surprise_track", ""),
+        )
+    r = jingle_hook(req)
+    return (f"🎵 Jingle Hook\nHook: “{r.hook}”\nSlogan: {r.slogan}\n"
+            f"Chant: {r.chant}\nSurprise protected: {'yes' if r.surprise_protected else 'check'}")
+
+
+def crowd_desde_texto(texto: str) -> str:
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, CrowdRequest)
+    else:
+        kv = _kv(texto)
+        req = CrowdRequest(
+            crowd_size=int(kv.get("crowd_size", kv.get("crowd", 300))),
+            energy=int(kv.get("energy", kv.get("energia", 6))),
+            time=kv.get("time", "midnight"),
+            vibe=kv.get("vibe", "acid"),
+            genre=kv.get("genre", kv.get("genero", "dubstep")),
+        )
+    r = crowd_reader(req)
+    return (f"👥 Crowd Reader\nState: {r.crowd_state}\nNext move: {r.next_move}\n"
+            f"BPM shift: {r.bpm_shift}\nHost cue: “{r.host_cue}”\nRisk: {r.risk}")
+
+
+def promo_desde_texto(texto: str) -> str:
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, PromoRequest)
+    else:
+        kv = _kv(texto)
+        req = PromoRequest(
+            event=kv.get("event", "CYCLONE FM live"),
+            city=kv.get("city", kv.get("ciudad", "San Francisco")),
+            genre=kv.get("genre", kv.get("genero", "dubstep")),
+            vibe=kv.get("vibe", "acid"),
+            date=kv.get("date", "tonight"),
+            surprise_artist=kv.get("surprise_artist", ""),
+            surprise_track=kv.get("surprise_track", ""),
+        )
+    r = promo_writer(req)
+    return (f"📣 Promo Writer\nHeadline: {r.headline}\n\n{r.promo_copy}\n\n"
+            f"Social caption: {r.social_caption}\n{' '.join(r.hashtags)}\n"
+            f"Surprise protected: {'yes' if r.surprise_protected else 'check'}")
 
 
 import os
