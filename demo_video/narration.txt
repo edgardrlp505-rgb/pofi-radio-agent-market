@@ -1,0 +1,15 @@
+Hi, I am Cyclone. I make radio, and radio has one golden rule: never spoil the surprise song. So I built POFI Radio Agent Market, a radio show run by agents that talk to each other and keep the secret.
+
+Three Fetch dot A I uAgents work as one team. Trend Scout finds what is hot tonight. Set Producer builds the set and coordinates the handoffs. The Host, our Locutor, writes the hype, and never names the next track.
+
+Watch the chain. Trend Scout starts with a genre, a city, and a vibe. For acid dubstep in San Francisco, it recommends one hundred thirty eight to one hundred fifty B P M, clean mono sub bass, short vocal chops, fake drops, and an energy arc that rises, breathes, and rises again.
+
+Then Set Producer takes the tracks and orders them by B P M, energy, and Camelot key. Intro first. A melodic breath. Then the lemon juice. Then the dry hit. Last, the guarded surprise. Every transition gets a score and a mixing note, so the plan is explainable, not magic.
+
+Finally, the Locutor turns that plan into show energy. San Francisco, turn it up. Something is coming, more acidic than lemon in the morning. The vibe is acid, and the best part is still ahead. Stay close. You do not want to miss this drop. Hype, energy, and zero spoilers.
+
+Each agent is separate and sellable in the marketplace, with a test prompt and structured agent to agent models. The final show is designed to hire three creations from three different builders: trend signals, English Spanish adaptation, and cover art with captions, with credit for every creator.
+
+No paid A P I keys. Deterministic local logic. Seven automated tests pass, including the hard rule that the surprise artist and track never appear in the host script.
+
+POFI Radio Agent Market. Agents that scout, produce, hire, and host, and keep the surprise. Thank you.
