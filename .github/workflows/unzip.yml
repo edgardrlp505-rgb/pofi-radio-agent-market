@@ -1,0 +1,18 @@
+name: unzip
+on: [workflow_dispatch, push]
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o pofi-radio-agent-market.zip
+          if [ -d pofi-radio-agent-market ]; then cp -a pofi-radio-agent-market/. .; rm -rf pofi-radio-agent-market; fi
+          rm -f pofi-radio-agent-market.zip .github/workflows/unzip.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update POFI Radio Agent Market source (47 agents)" || exit 0
+          git push
