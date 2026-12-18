@@ -333,3 +333,91 @@ def test_supplement_agents_construct():
     for agente in (a28,a29,a30,a31,a32,a33,a34,a35):
         assert agente.address.startswith("agent1")
         assert len(agente.protocols) >= 2
+
+def test_ui_agents_logic_and_chat():
+    from pofi_radio.chat import (design_system_desde_texto, mobile_ui_desde_texto,
+        ui_designer_desde_texto, ux_flow_desde_texto)
+    from pofi_radio.logic import design_system, mobile_ui, ui_designer, ux_flow
+    from pofi_radio.models import UiRequest
+    for fn, price in [(ui_designer,"FREE"),(ux_flow,"3 credits"),(design_system,"3 credits"),(mobile_ui,"FREE")]:
+        r=fn(UiRequest())
+        assert price in r.summary and r.layout and r.components and r.flow and r.tokens and r.code_example
+        assert "does not generate a final image" in r.note
+    assert "#0A0A0F" in " ".join(design_system(UiRequest()).tokens)
+    assert "FREE" in ui_designer_desde_texto("product=POFI app, platform=mobile")
+    assert "3 credits (half price)" in ux_flow_desde_texto("product=POFI app")
+    assert "Design System" in design_system_desde_texto("product=POFI app")
+    assert "FREE" in mobile_ui_desde_texto("product=POFI app, platform=TV")
+
+def test_ui_agents_construct():
+    from agents.design_system_agent import agent as a38
+    from agents.mobile_ui_agent import agent as a39
+    from agents.ui_designer_agent import agent as a36
+    from agents.ux_flow_agent import agent as a37
+    for agente in (a36,a37,a38,a39):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2
+
+def test_builder_agents_logic_and_chat():
+    from pofi_radio.chat import (backend_builder_desde_texto, board_3d_creator_desde_texto,
+        monorepo_builder_desde_texto, pdf_video_desde_texto, photo_video_desde_texto)
+    from pofi_radio.logic import backend_builder, board_3d_creator, monorepo_builder, pdf_video, photo_video
+    from pofi_radio.models import BuilderRequest
+    for fn, price in [(backend_builder,"3 credits"),(monorepo_builder,"3 credits"),(board_3d_creator,"FREE"),(photo_video,"3 credits"),(pdf_video,"3 credits")]:
+        r=fn(BuilderRequest())
+        assert price in r.summary and r.plan and r.structure and r.steps and r.specs and r.checklist
+        assert "does not render a final video/3D model" in r.note
+    assert "Placa 23" in " ".join(monorepo_builder(BuilderRequest()).plan)
+    assert "central" in " ".join(board_3d_creator(BuilderRequest()).plan).lower()
+    assert "FREE" in board_3d_creator_desde_texto("project=POFI board")
+    assert "Backend Builder" in backend_builder_desde_texto("project=POFI API")
+    assert "PDF Video" in pdf_video_desde_texto("project=Ollama PDF")
+    assert "Photo Video" in photo_video_desde_texto("project=rave photo")
+
+def test_builder_agents_construct():
+    from agents.backend_builder_agent import agent as a40
+    from agents.board_3d_creator_agent import agent as a42
+    from agents.monorepo_builder_agent import agent as a41
+    from agents.pdf_video_agent import agent as a44
+    from agents.photo_video_agent import agent as a43
+    for agente in (a40,a41,a42,a43,a44):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2
+
+
+def test_board_neural_agents_logic_and_chat():
+    from pofi_radio.chat import board_exploded_video_desde_texto, neural_network_desde_texto
+    from pofi_radio.logic import board_exploded_video, neural_network
+    from pofi_radio.models import BuilderRequest
+    for fn, price in [(board_exploded_video,"FREE"),(neural_network,"3 credits")]:
+        r=fn(BuilderRequest())
+        assert price in r.summary and r.plan and r.structure and r.steps and r.specs and r.checklist
+        assert "does not render a final video/3D model" in r.note
+        assert "train a final neural network" in r.note
+    assert "exploded" in " ".join(board_exploded_video(BuilderRequest()).plan).lower()
+    assert "Zordon" in " ".join(neural_network(BuilderRequest()).structure)
+    assert "FREE" in board_exploded_video_desde_texto("project=POFI board")
+    assert "Neural Network" in neural_network_desde_texto("project=POFI neural network")
+
+def test_board_neural_agents_construct():
+    from agents.board_exploded_video_agent import agent as a45
+    from agents.neural_network_agent import agent as a46
+    for agente in (a45,a46):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2
+
+def test_building_architecture_pro_logic_and_chat():
+    from pofi_radio.chat import building_architecture_pro_desde_texto
+    from pofi_radio.logic import building_architecture_pro
+    from pofi_radio.models import BuilderRequest
+    r=building_architecture_pro(BuilderRequest())
+    assert "15 credits" in r.summary and r.plan and r.structure and r.steps and r.specs
+    assert "Premium" in r.note and "does not construct" in r.note
+    assert "floors" in " ".join(r.plan).lower()
+    assert "3100" in " ".join(r.structure)
+    assert "Building Architecture Pro" in building_architecture_pro_desde_texto("project=POFI Building")
+
+def test_building_architecture_pro_construct():
+    from agents.building_architecture_pro_agent import agent as a47
+    assert a47.address.startswith("agent1")
+    assert len(a47.protocols) >= 2

@@ -480,3 +480,123 @@ your installed, paired integration. Deterministic, no API keys.
 **How to connect:** Chat Protocol or agent-to-agent `SupplementRequest → SupplementResponse`.
 
 **Keywords:** live lights video supplement, live lights video presets, automation, dj producer, half price, pofi
+
+## 36) POFI UI Designer — FREE
+
+**What it does:** Graphical interface / UI / UX agent: layout, hierarchy, components and visual prompt. Product + platform + goal + style in; layout, components, flow, tokens, example code and checklist out. Honest limit: plans/specs/example code only, no final image and no shipped app. Deterministic, no API keys.
+
+**Test prompt:** `product=POFI radio and studio app, platform=mobile TV desktop, goal=start the show fast, style=dark ultraviolet cyan`
+
+**How to connect:** Chat Protocol or agent-to-agent `UiRequest → UiResponse`.
+
+**Keywords:** ui designer, ux, interface, design system, mobile ui, tv ui, pofi
+
+## 37) POFI UX Flow — 3 credits (half price)
+
+**What it does:** Graphical interface / UI / UX agent: flows, screens, states and accessibility. Product + platform + goal + style in; layout, components, flow, tokens, example code and checklist out. Honest limit: plans/specs/example code only, no final image and no shipped app. Deterministic, no API keys.
+
+**Test prompt:** `product=POFI radio and studio app, platform=mobile TV desktop, goal=start the show fast, style=dark ultraviolet cyan`
+
+**How to connect:** Chat Protocol or agent-to-agent `UiRequest → UiResponse`.
+
+**Keywords:** ui designer, ux, interface, design system, mobile ui, tv ui, pofi
+
+## 38) POFI Design System — 3 credits (half price)
+
+**What it does:** Graphical interface / UI / UX agent: colors, typography, tokens and components. Product + platform + goal + style in; layout, components, flow, tokens, example code and checklist out. Honest limit: plans/specs/example code only, no final image and no shipped app. Deterministic, no API keys.
+
+**Test prompt:** `product=POFI radio and studio app, platform=mobile TV desktop, goal=start the show fast, style=dark ultraviolet cyan`
+
+**How to connect:** Chat Protocol or agent-to-agent `UiRequest → UiResponse`.
+
+**Keywords:** ui designer, ux, interface, design system, mobile ui, tv ui, pofi
+
+## 39) POFI Mobile UI — FREE
+
+**What it does:** Graphical interface / UI / UX agent: responsive mobile, TV and desktop UI with remote and keyboard. Product + platform + goal + style in; layout, components, flow, tokens, example code and checklist out. Honest limit: plans/specs/example code only, no final image and no shipped app. Deterministic, no API keys.
+
+**Test prompt:** `product=POFI radio and studio app, platform=mobile TV desktop, goal=start the show fast, style=dark ultraviolet cyan`
+
+**How to connect:** Chat Protocol or agent-to-agent `UiRequest → UiResponse`.
+
+**Keywords:** ui designer, ux, interface, design system, mobile ui, tv ui, pofi
+
+## 40) POFI Backend Builder — 3 credits
+
+**What it does:** Backend builder plan: APIs, database, auth, queues and deployment. Project + goal + platform in; architecture, structure, steps, specs and checklist out. Honest limit: plan/specs only, no deploy. Deterministic, no API keys.
+
+**Test prompt:** `project=POFI radio platform, goal=API auth jobs marketplace, platform=local Mac and web`
+
+**How to connect:** Chat Protocol or agent-to-agent `BuilderRequest → BuilderResponse`.
+
+**Keywords:** backend, api, database, auth, queues, deployment, pofi
+
+## 41) POFI Monorepo Builder — 3 credits
+
+**What it does:** Monorepo builder like POFI Placa 23 Ollama: plates/modules, numbered folders, ports, connections and blueprint. Honest limit: structure/plan only. Deterministic, no API keys.
+
+**Test prompt:** `project=POFI Placa 23 Ollama, goal=monorepo plates modules ports blueprint, platform=local Mac`
+
+**How to connect:** Chat Protocol or agent-to-agent `BuilderRequest → BuilderResponse`.
+
+**Keywords:** monorepo, placa 23, ollama, modules, blueprint, local ai, pofi
+
+## 42) POFI 3D Board Creator — FREE
+
+**What it does:** Free 3D board/card creator plan like the POFI engineering board: chips, ports, traces, labels, image prompt and modeling steps. Honest limit: no final 3D render. Deterministic, no API keys.
+
+**Test prompt:** `project=POFI Placa 23 board card, goal=3D motherboard chips ports traces labels, style=dark ultraviolet cyan`
+
+**How to connect:** Chat Protocol or agent-to-agent `BuilderRequest → BuilderResponse`.
+
+**Keywords:** free 3d board, motherboard, pcb card, blueprint, blender, unity, pofi
+
+## 43) POFI Photo Video — 3 credits
+
+**What it does:** Photo-to-video plan: motion, zoom, parallax, rhythm cuts, script, captions and export specs. Honest limit: no final video render. Deterministic, no API keys.
+
+**Test prompt:** `project=DJ LOPZY rave photo, goal=9:16 video zoom rhythm drop, platform=Instagram reel`
+
+**How to connect:** Chat Protocol or agent-to-agent `BuilderRequest → BuilderResponse`.
+
+**Keywords:** photo video, reel, motion, zoom, dj promo, pofi
+
+## 44) POFI PDF Video — 3 credits
+
+**What it does:** PDF-to-video plan: scenes, voice script, subtitles, highlights, chapters and export specs. Honest limit: no final video render or publishing. Deterministic, no API keys.
+
+**Test prompt:** `project=POFI Ollama book PDF, goal=video scenes voice subtitles, platform=YouTube 16:9`
+
+**How to connect:** Chat Protocol or agent-to-agent `BuilderRequest → BuilderResponse`.
+
+**Keywords:** pdf video, document video, subtitles, voice, lesson, pofi
+
+## 45) POFI Board Exploded Video — FREE
+
+**What it does:** Free AI exploded-view video plan: disassemble a board/card, internal components float out in 3D and 2D, with scenes, labels, image/video prompts, camera/timing and export specs. Honest limit: plans/prompts only, no final render. Deterministic, no API keys.
+
+**Test prompt:** `project=POFI Placa 23 board, goal=exploded AI video internal components 3D 2D, platform=Instagram reel and YouTube`
+
+**How to connect:** Chat Protocol or agent-to-agent `BuilderRequest → BuilderResponse`.
+
+**Keywords:** free exploded view, motherboard video, 3d board, 2d blueprint, components, pofi
+
+## 46) POFI Neural Network — 3 credits
+
+**What it does:** Visual neural network architecture: nodes, Zordon memory, Morty orchestrator, specialist agents, learning loop, blueprint, data contracts, example code and metrics. Honest limit: plans/specs/example code only, no final training. Deterministic, no API keys.
+
+**Test prompt:** `project=POFI neural network, goal=Zordon memory Morty orchestrator specialist nodes learning, platform=local Mac offline`
+
+**How to connect:** Chat Protocol or agent-to-agent `BuilderRequest → BuilderResponse`.
+
+**Keywords:** neural network, zordon, morty, memory, learning, multi-agent, pofi
+
+## 47) POFI Building Architecture Pro — 15 credits
+
+**What it does:** Premium flagship blueprint of the complete POFI Building: floors, plates, agents, ports, central command (Cyclone authority, Morty orchestrator, Zordon memory, Rick security), monorepo structure and offline-first operation. Honest limit: blueprint/plan only, no construction or deploy by itself. Deterministic, no API keys.
+
+**Test prompt:** `project=POFI Building, goal=complete building floors plates agents ports central command monorepo offline, platform=local Mac`
+
+**How to connect:** Chat Protocol or agent-to-agent `BuilderRequest → BuilderResponse`.
+
+**Keywords:** pofi building, architecture pro, blueprint, floors, plates, monorepo, offline, central command, premium

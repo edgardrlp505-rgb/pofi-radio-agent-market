@@ -1,4 +1,4 @@
-"""Run all 35 agents together (Bureau) for the local demo / marketplace."""
+"""Run all 47 agents together (Bureau) for the local demo / marketplace."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from uagents import Bureau
@@ -37,9 +37,21 @@ from agents.audition_supplement_agent import agent as audition_supp
 from agents.rekordbox_supplement_agent import agent as rekordbox_supp
 from agents.virtual_dj_supplement_agent import agent as virtual_dj_supp
 from agents.live_lights_video_supplement_agent import agent as live_lights_video_supp
+from agents.ui_designer_agent import agent as ui_designer_a
+from agents.ux_flow_agent import agent as ux_flow_a
+from agents.design_system_agent import agent as design_system_a
+from agents.mobile_ui_agent import agent as mobile_ui_a
+from agents.backend_builder_agent import agent as backend_builder_a
+from agents.monorepo_builder_agent import agent as monorepo_builder_a
+from agents.board_3d_creator_agent import agent as board_3d_creator_a
+from agents.photo_video_agent import agent as photo_video_a
+from agents.pdf_video_agent import agent as pdf_video_a
+from agents.board_exploded_video_agent import agent as board_exploded_video_a
+from agents.neural_network_agent import agent as neural_network_a
+from agents.building_architecture_pro_agent import agent as building_architecture_pro_a
 
 bureau = Bureau(port=8100, endpoint=["http://127.0.0.1:8100/submit"])
-for a in (trend, locutor, productor, jingle, crowd, promo, mix, vocal, master, daw, stem, export, cover, lyric, release, assistant, tasker, voice, loops, presets, plugins, architecture, stage, blueprint, unity, glasses, connector, unity_supp, blender_supp, fl_studio_supp, logic_pro_supp, audition_supp, rekordbox_supp, virtual_dj_supp, live_lights_video_supp):
+for a in (trend, locutor, productor, jingle, crowd, promo, mix, vocal, master, daw, stem, export, cover, lyric, release, assistant, tasker, voice, loops, presets, plugins, architecture, stage, blueprint, unity, glasses, connector, unity_supp, blender_supp, fl_studio_supp, logic_pro_supp, audition_supp, rekordbox_supp, virtual_dj_supp, live_lights_video_supp, ui_designer_a, ux_flow_a, design_system_a, mobile_ui_a, backend_builder_a, monorepo_builder_a, board_3d_creator_a, photo_video_a, pdf_video_a, board_exploded_video_a, neural_network_a, building_architecture_pro_a):
     bureau.add(a)
     print(f"{a.name}: {a.address}")
 

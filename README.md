@@ -344,3 +344,83 @@ goal=live mashup stems and video mixing, genre=dubstep, bpm=140, level=producer,
 goal=DMX lights and Resolume visuals synced to drop, genre=dubstep, bpm=140, level=producer, platform=DMX + Resolume + OBS
 ```
 Compact hosted files: `hosted_compact/unity_supplement.py`, `hosted_compact/blender_supplement.py`, `hosted_compact/fl_studio_supplement.py`, `hosted_compact/logic_pro_supplement.py`, `hosted_compact/audition_supplement.py`, `hosted_compact/rekordbox_supplement.py`, `hosted_compact/virtual_dj_supplement.py`, `hosted_compact/live_lights_video_supplement.py`.
+
+## UI/UX line: half free, half half-price
+
+Graphical interface creator line for radio, studio and artist apps.
+Honest limit: plans, specs and example code only; no final image,
+no shipped app, no replacement for designer/developer review.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI UI Designer** | Layout, hierarchy, components, visual prompt | Free | 8136 |
+| **POFI UX Flow** | Flows, screens, states, accessibility | 3 credits | 8137 |
+| **POFI Design System** | Colors, typography, tokens, components | 3 credits | 8138 |
+| **POFI Mobile UI** | Responsive mobile/TV/desktop, remote, keyboard | Free | 8139 |
+
+Test prompt:
+```text
+product=POFI radio and studio app, platform=mobile TV desktop, goal=start the show fast, style=dark ultraviolet cyan
+```
+Compact hosted files: `hosted_compact/ui_designer.py`,
+`hosted_compact/ux_flow.py`, `hosted_compact/design_system.py`,
+`hosted_compact/mobile_ui.py`.
+
+## Builders: backend, monorepo, 3D board, photo/PDF video
+
+Honest limit: plans, specs, structure and workflow only; no final
+video/3D render, no backend deploy, no publishing by itself.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Backend Builder** | APIs, database, auth, queues, deployment | 3 credits | 8140 |
+| **POFI Monorepo Builder** | Plates/modules like Placa 23 Ollama, folders, ports, connections, blueprint | 3 credits | 8141 |
+| **POFI 3D Board Creator** | 3D board/card chips, ports, traces, labels, prompt/modeling | Free | 8142 |
+| **POFI Photo Video** | Video from one photo: motion, zoom, rhythm, script | 3 credits | 8143 |
+| **POFI PDF Video** | PDF to video: scenes, voice, subtitles | 3 credits | 8144 |
+
+Test prompts:
+```text
+project=POFI radio platform, goal=API auth jobs marketplace, platform=local Mac and web
+project=POFI Placa 23 Ollama, goal=monorepo plates modules ports blueprint, platform=local Mac
+project=POFI Placa 23 board card, goal=3D motherboard chips ports traces labels, style=dark ultraviolet cyan
+project=DJ LOPZY rave photo, goal=9:16 video zoom rhythm drop, platform=Instagram reel
+project=POFI Ollama book PDF, goal=video scenes voice subtitles, platform=YouTube 16:9
+```
+Compact hosted files: `hosted_compact/backend_builder.py`,
+`hosted_compact/monorepo_builder.py`, `hosted_compact/board_3d_creator.py`,
+`hosted_compact/photo_video.py`, `hosted_compact/pdf_video.py`.
+
+## Board exploded video + neural network
+
+Honest limit: plans, scenes, prompts, architecture and example code only;
+no final video/3D render and no final neural-network training.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Board Exploded Video** | AI video disassembles a board; internal components in 3D/2D, scenes/prompts | Free | 8145 |
+| **POFI Neural Network** | Visual neural network: nodes, memory, learning, architecture/blueprint/example code | 3 credits | 8146 |
+
+Test prompts:
+```text
+project=POFI Placa 23 board, goal=exploded AI video internal components 3D 2D, platform=Instagram reel and YouTube
+project=POFI neural network, goal=Zordon memory Morty orchestrator specialist nodes learning, platform=local Mac offline
+```
+Compact hosted files: `hosted_compact/board_exploded_video.py`,
+`hosted_compact/neural_network.py`.
+
+## Premium flagship: POFI Building Architecture Pro
+
+The most expensive POFI agent: the complete building architecture for sale
+as a premium blueprint. Honest limit: blueprint/plan only; it does not
+construct, deploy, render or publish the building by itself.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Building Architecture Pro** | Complete POFI Building: floors, plates, agents, ports, central command, monorepo, offline-first blueprint | 15 credits | 8147 |
+
+Test prompt:
+```text
+project=POFI Building, goal=complete building floors plates agents ports central command monorepo offline, platform=local Mac
+```
+Compact hosted file: `hosted_compact/building_architecture_pro.py`.

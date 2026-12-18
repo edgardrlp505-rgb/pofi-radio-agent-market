@@ -484,3 +484,38 @@ class SupplementResponse(Model):
     automation: list[str]
     checklist: list[str]
     note: str
+
+# ---------- UI/UX line: half free, half half-price ----------
+class UiRequest(Model):
+    product: str = Field(default="POFI radio and studio app")
+    platform: str = Field(default="mobile, TV and desktop")
+    goal: str = Field(default="start the show, mix, master and promote fast")
+    style: str = Field(default="dark ultraviolet cyan, acid rave")
+    audience: str = Field(default="DJs, singers, producers and radio hosts")
+
+class UiResponse(Model):
+    summary: str
+    layout: list[str]
+    components: list[str]
+    flow: list[str]
+    tokens: list[str]
+    code_example: list[str]
+    checklist: list[str]
+    note: str
+
+# ---------- Builders: backend, monorepo, 3D board, photo/PDF video ----------
+class BuilderRequest(Model):
+    project: str = Field(default="POFI radio and studio platform")
+    goal: str = Field(default="build it fast, local-first and ready to sell")
+    platform: str = Field(default="local Mac, web, mobile and TV")
+    style: str = Field(default="dark ultraviolet cyan, acid rave")
+    audience: str = Field(default="DJs, singers, producers and radio hosts")
+
+class BuilderResponse(Model):
+    summary: str
+    plan: list[str]
+    structure: list[str]
+    steps: list[str]
+    specs: list[str]
+    checklist: list[str]
+    note: str

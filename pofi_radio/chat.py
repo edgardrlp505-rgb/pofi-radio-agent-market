@@ -611,3 +611,80 @@ def virtual_dj_supplement_desde_texto(texto: str) -> str:
 def live_lights_video_supplement_desde_texto(texto: str) -> str:
     from .logic import live_lights_video_supplement
     return _supplement_texto(texto, "POFI Live Lights Video Supplement", live_lights_video_supplement)
+
+def _ui_texto(texto, titulo, precio, funcion):
+    from .models import UiRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, UiRequest)
+    else:
+        kv = _kv(texto)
+        req = UiRequest(product=kv.get("product", "POFI radio and studio app"),
+            platform=kv.get("platform", "mobile, TV and desktop"),
+            goal=kv.get("goal", "start the show, mix, master and promote fast"),
+            style=kv.get("style", "dark ultraviolet cyan, acid rave"),
+            audience=kv.get("audience", "DJs, singers, producers and radio hosts"))
+    r = funcion(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return (f"🎨 {titulo} — {precio}\n" + r.summary + sec("Layout", r.layout)
+            + sec("Components", r.components) + sec("Flow / prompt / handoff", r.flow)
+            + sec("Tokens", r.tokens) + sec("Code example", r.code_example)
+            + sec("Checklist", r.checklist) + f"\n\n{r.note}")
+
+def ui_designer_desde_texto(texto: str) -> str:
+    from .logic import ui_designer
+    return _ui_texto(texto, "POFI UI Designer", "FREE", ui_designer)
+def ux_flow_desde_texto(texto: str) -> str:
+    from .logic import ux_flow
+    return _ui_texto(texto, "POFI UX Flow", "3 credits (half price)", ux_flow)
+def design_system_desde_texto(texto: str) -> str:
+    from .logic import design_system
+    return _ui_texto(texto, "POFI Design System", "3 credits (half price)", design_system)
+def mobile_ui_desde_texto(texto: str) -> str:
+    from .logic import mobile_ui
+    return _ui_texto(texto, "POFI Mobile UI", "FREE", mobile_ui)
+
+def _builder_texto(texto, titulo, precio, funcion):
+    from .models import BuilderRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, BuilderRequest)
+    else:
+        kv = _kv(texto)
+        req = BuilderRequest(
+            project=kv.get("project", kv.get("product", kv.get("title", "POFI radio and studio platform"))),
+            goal=kv.get("goal", "build it fast, local-first and ready to sell"),
+            platform=kv.get("platform", kv.get("tool", kv.get("format", "local Mac, web, mobile and TV"))),
+            style=kv.get("style", kv.get("vibe", "dark ultraviolet cyan, acid rave")),
+            audience=kv.get("audience", "DJs, singers, producers and radio hosts"))
+    r = funcion(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return (f"🛠️ {titulo} — {precio}\n" + r.summary + sec("Plan", r.plan)
+            + sec("Structure", r.structure) + sec("Steps", r.steps)
+            + sec("Specs", r.specs) + sec("Checklist", r.checklist)
+            + f"\n\n{r.note}")
+
+def backend_builder_desde_texto(texto: str) -> str:
+    from .logic import backend_builder
+    return _builder_texto(texto, "POFI Backend Builder", "3 credits", backend_builder)
+def monorepo_builder_desde_texto(texto: str) -> str:
+    from .logic import monorepo_builder
+    return _builder_texto(texto, "POFI Monorepo Builder", "3 credits", monorepo_builder)
+def board_3d_creator_desde_texto(texto: str) -> str:
+    from .logic import board_3d_creator
+    return _builder_texto(texto, "POFI 3D Board Creator", "FREE", board_3d_creator)
+def photo_video_desde_texto(texto: str) -> str:
+    from .logic import photo_video
+    return _builder_texto(texto, "POFI Photo Video", "3 credits", photo_video)
+def pdf_video_desde_texto(texto: str) -> str:
+    from .logic import pdf_video
+    return _builder_texto(texto, "POFI PDF Video", "3 credits", pdf_video)
+
+def board_exploded_video_desde_texto(texto: str) -> str:
+    from .logic import board_exploded_video
+    return _builder_texto(texto, "POFI Board Exploded Video", "FREE", board_exploded_video)
+def neural_network_desde_texto(texto: str) -> str:
+    from .logic import neural_network
+    return _builder_texto(texto, "POFI Neural Network", "3 credits", neural_network)
+
+def building_architecture_pro_desde_texto(texto: str) -> str:
+    from .logic import building_architecture_pro
+    return _builder_texto(texto, "POFI Building Architecture Pro", "15 credits", building_architecture_pro)

@@ -37,7 +37,8 @@ from .models import (
     ArchitectureRequest, ArchitectureResponse, StageRequest, StageResponse,
     BlueprintRequest, BlueprintResponse, UnityRequest, UnityResponse,
     GlassesRequest, GlassesResponse, ConnectorRequest, ConnectorResponse,
-    SupplementRequest, SupplementResponse,
+    SupplementRequest, SupplementResponse, UiRequest, UiResponse,
+    BuilderRequest, BuilderResponse,
 )
 
 
@@ -1154,3 +1155,166 @@ def audition_supplement(req): return _supplement("audition", req)
 def rekordbox_supplement(req): return _supplement("rekordbox", req)
 def virtual_dj_supplement(req): return _supplement("virtual_dj", req)
 def live_lights_video_supplement(req): return _supplement("live_lights_video", req)
+
+# --------------------------------------------------------------- UI/UX line
+UI_AGENTS = {
+ "ui_designer": ("POFI UI Designer", "FREE", ["12-column grid desktop, 4-column mobile, 8 pt spacing scale, safe margins 24/32/48 px", "Hierarchy: one hero action per screen, title 32/40, section 20/28, body 16/24, caption 13/18", "Home tiles keep exact positions; selected tile only gets glow/scale, never move original icons", "Dark canvas #0A0A0F, panels #14141F, ultraviolet #7C4DFF, magenta #B026FF, cyan #00D2FF"], ["App shell: top bar, side rail desktop, bottom nav mobile, focus ring cyan 3 px", "Cards: cover, title, status chip, primary action; radius 16, padding 16/20", "Buttons: primary ultraviolet, secondary outline, danger red only for destructive confirm", "Sliders/knobs for BPM, energy, volume with numeric readout and keyboard arrows"], ["Visual prompt: dark DJ radio app UI, ultraviolet and cyan neon, big readable tiles, booth hero, clean hierarchy, no tiny text, 16:9 and 9:16 variants", "Wireframe order: goal -> home -> show -> studio -> library -> settings", "Prototype states: empty, loading skeleton, playing, error with retry, offline local mode"]),
+ "ux_flow": ("POFI UX Flow", "3 credits (half price)", ["Flow map: Onboard -> Home -> Start Show -> Live -> Recap, max 3 taps to live", "Screens: Home, Radio, Studio, Library, Assistant, Settings; one job per screen", "States: empty, loading, success, error, offline, permission denied with plain-language recovery", "Accessibility: WCAG AA contrast, 48 px touch targets, focus order, screen-reader labels, reduced motion"], ["Navigation: bottom nav mobile, rail desktop, D-pad TV with visible focus and Back always exits one level", "Forms: one question per step, inline validation, autosave draft, confirm before destructive/pay actions", "Feedback: toast + status chip + sound/haptic optional; never rely on color alone", "Error copy: what happened, what is safe, one retry button"], ["Test script: 5 users start show, change energy, find master export, recover from offline", "Metrics: time to live, task success, errors per flow, abandonment screen", "Handoff: flow diagram, screen list, state matrix, accessibility checklist"]),
+ "design_system": ("POFI Design System", "3 credits (half price)", ["Tokens: color.bg #0A0A0F, surface #14141F, primary #7C4DFF, accent #B026FF, cyan #00D2FF, text #F5F5FA, muted #A7A7B8", "Type scale: display 40/44, title 32/40, heading 20/28, body 16/24, caption 13/18; weights 400/600/800", "Spacing 4/8/12/16/24/32/48, radius 8/16/24, shadow only for floating panels, border 1 px #26263A", "Motion: 160 ms hover, 240 ms screen, spring tile select; respect prefers-reduced-motion"], ["Components: Button, Tile, Card, Chip, Slider, Knob, Toggle, Modal, Toast, PlayerBar, FocusRing", "Variants: default/hover/focus/active/disabled/loading/error for every interactive component", "Icons: 24 px grid, 2 px stroke, filled only for active nav; never redraw protected original icons", "Themes: dark default, high-contrast, TV overscan-safe with larger type"], ["CSS variables: --pofi-bg, --pofi-primary, --pofi-accent, --pofi-cyan, --pofi-radius, --pofi-space", "Figma variables mirror code tokens; name tokens by role, not by raw color", "QA: contrast check, token lint, component story for each state"]),
+ "mobile_ui": ("POFI Mobile UI", "FREE", ["Responsive: phone 360-430 px single column, tablet 768 two columns, desktop 1280 rail + grid, TV 1920 overscan safe", "Thumb zone: primary actions bottom, destructive actions away from edges, 48-56 px targets", "TV/remote: D-pad focus visible, rows remember position, Back hierarchy, voice search fallback", "Keyboard: Tab order logical, arrows move tiles, Enter opens, Esc closes, shortcuts listed in help"], ["Player: mini-player persists, full player swipe up, lock-screen controls, offline badge", "Lists: virtualized, skeleton rows, pull-to-refresh only where safe, empty state with one action", "Input: voice first for radio, text fallback, large numeric keypad for BPM/LUFS", "Safe areas: notch, gesture bar, TV overscan 5 percent, no cut tiles at edges"], ["Breakpoints: 0/600/900/1280/1920; test 360x800, 768x1024, 1280x720, 1920x1080", "Performance: first screen under 2 s on mid phone, images lazy, animations transform/opacity only", "Offline: cached home/library, queued actions, clear sync status when back online"]),
+}
+def _ui(key, req):
+    name, price, layout, components, flow = UI_AGENTS[key]
+    return UiResponse(
+        summary=f"{name} — {price}. Product: {req.product}. Platform: {req.platform}. Goal: {req.goal}. Style: {req.style}. Audience: {req.audience}.",
+        layout=layout, components=components, flow=flow,
+        tokens=["color.bg #0A0A0F; surface #14141F; primary #7C4DFF; accent #B026FF; cyan #00D2FF; text #F5F5FA", "spacing 8 pt scale; radius 16; focus ring cyan 3 px; touch target minimum 48 px", "type: title 32/40, heading 20/28, body 16/24, caption 13/18"],
+        code_example=["<section class=\"pofi-screen\"><header>...</header><main class=\"pofi-grid\">tiles</main><nav>bottom/rail</nav></section>", ".pofi-tile:focus-visible{outline:3px solid #00D2FF; outline-offset:3px}", "@media (max-width:600px){.pofi-grid{grid-template-columns:1fr}} @media (min-width:1280px){.pofi-grid{grid-template-columns:repeat(4,1fr)}}"],
+        checklist=["One primary action per screen", "Contrast AA and visible focus on every control", "Empty/loading/error/offline states designed", "Test phone, desktop, TV remote and keyboard", "Original icons/tiles unchanged unless owner orders it"],
+        note=f"{'Free gift' if price=='FREE' else 'Half-price'} UI/UX agent: layout, components, flow, tokens, specs and example code only. It does not generate a final image, ship an app, or replace designer/developer review.")
+def ui_designer(req): return _ui("ui_designer", req)
+def ux_flow(req): return _ui("ux_flow", req)
+def design_system(req): return _ui("design_system", req)
+def mobile_ui(req): return _ui("mobile_ui", req)
+
+# --------------------------------------------------------------- Builders 40-44
+BUILDER_AGENTS = {
+ "backend_builder": ("POFI Backend Builder", "3 credits", [
+   "API first: REST resources + WebSocket events, OpenAPI contract, version /v1, idempotency keys on writes",
+   "Services: auth, catalog, radio/show, studio jobs, marketplace, notifications; one deployable first, split only when measured",
+   "Data: PostgreSQL source of truth, Redis cache/queues, object storage for media; migrations versioned and reversible",
+   "Jobs: queue workers for mastering/export/video, retry with backoff, dead-letter queue, progress events"],
+  ["backend/ api/ workers/ db/migrations/ auth/ storage/ observability/ tests/",
+   "Tables: users, roles, projects, tracks, shows, jobs, listings, orders, audit_log",
+   "Endpoints: POST /auth/login, GET/POST /projects, POST /jobs, GET /jobs/{id}, WS /events",
+   "Local-first mode: SQLite + local files on Mac, same API contract as cloud"],
+  ["1) Contract: OpenAPI + examples before code; 2) Auth: sessions/JWT short-lived, refresh rotation, RBAC",
+   "3) Build vertical slice: login -> project -> job -> progress -> download, tested end to end",
+   "4) Harden: rate limits, validation, backups, health checks, structured logs, error budget",
+   "5) Deploy: container, env secrets outside repo, staging smoke test, rollback plan"],
+  ["Targets: p95 API <300 ms reads, queue ack <1 s, backups daily + restore drill monthly",
+   "Security: least privilege, audit log, confirm before delete/pay/secret actions, no secrets in code",
+   "Observability: request id, metrics, traces, alerts on queue depth and failed jobs"]),
+ "monorepo_builder": ("POFI Monorepo Builder", "3 credits", [
+   "Plate system like POFI Placa 23 Ollama: each plate is one module with one job, numbered folders and clear ports",
+   "Example plate: PLACA-23-OLLAMA-MOTOR-LOCAL with 01 nucleus, 02 model manager, 03 loader, 04 inference, 05 memory, 06 parameters, 07 local API, 08 sessions, 09 resources, 10 versions",
+   "Connections: top port requests from POFI Brain/Morty, side ports storage/security/observability, bottom port coordination",
+   "Rule: no plate depends on cloud to run; external services are optional adapters behind local interfaces"],
+  ["POFI-PLACAS/ PLACA-XX-NAME/ 01-core/ 02-manager/ 03-loader/ 04-engine/ 05-memory/ 06-params/ 07-api-local/ 08-sessions/ 09-monitor/ 10-versions/",
+   "Each plate: README, CONTRACT.md, ports.json, tests/, examples/, CHANGELOG.md",
+   "Shared: packages/contracts, packages/ui-tokens, tools/scripts, docs/blueprints",
+   "Naming: PLACA-number-name, folders numbered, ports documented, no hidden dependencies"],
+  ["1) Draw blueprint: plate, modules, ports, data flow; 2) Create folders and contracts",
+   "3) Build module by module with tests; 4) Connect plates through local API/events only",
+   "5) Verify offline, restart persistence, backup/checkpoint, then mark plate complete"],
+  ["Port map example: Hub 3100, Backend 3102, Gateway 3109, Voice 3118, Core 3120, Ollama 11434",
+   "Acceptance: defined -> installed -> functional -> tested -> integrated -> offline verified",
+   "Blueprint labels: title, floor/plate, top/side/bottom ports, module boxes, local models, no external dependency"]),
+ "board_3d_creator": ("POFI 3D Board Creator", "FREE", [
+   "Free 3D board/card creator plan like the POFI Placa 23 engineering board: dark PCB, central chip, module chips, ports, traces and labels",
+   "Composition: title top-left, blueprint notes top-right, central core chip, 8-10 module chips around, side connectors, bottom bus port",
+   "Style: near-black board #0A0A0F, ultraviolet #7C4DFF, magenta #B026FF, cyan #00D2FF, white labels, subtle glow",
+   "Deliverables plan: 2D blueprint, 3D model spec, image prompt, Blender/Unity build steps, export sizes"],
+  ["Board: rounded rectangle, beveled edge, screw holes, silkscreen grid, coordinate rulers 01-16 / A-K",
+   "Chips: central core with pins, module chips with folder labels, capacitors, resistors, LED points",
+   "Ports: top connector, left/right metal connectors, bottom bus; traces connect modules to core",
+   "Labels: plate number, floor, module names, port names, local-only badge, version"],
+  ["1) Sketch grid and hierarchy; 2) Place core + modules; 3) Route traces without crossing labels",
+   "4) Model in Blender: board, chips, pins, ports, emissive traces; camera orthographic top view",
+   "5) Render variants: blueprint 2D, glossy 3D, transparent PNG, Unity/AR ready GLB"],
+  ["Image prompt: orthographic top-down engineering blueprint of a dark AI motherboard, central OLLAMA CORE chip, ten labeled module chips, ultraviolet magenta cyan traces, side metal ports, bottom bus connector, clean white typography, premium product render",
+   "Exports: 3840x2160 blueprint, 3000x3000 card, GLB/FBX for Unity, SVG labels layer",
+   "Readability: labels minimum 18 px at final size, contrast AA, no tiny unreadable text"]),
+ "photo_video": ("POFI Photo Video", "3 credits", [
+   "Photo-to-video plan: one photo becomes a moving scene with zoom, parallax, rhythm cuts and script",
+   "Formats: 9:16 reel, 1:1 post, 16:9 YouTube; safe zones for captions and platform UI",
+   "Motion: slow push-in, subject parallax layers, light sweep, beat-synced pulse at BPM, drop reveal",
+   "Script: hook 0-2 s, build 2-8 s, reveal/drop, call to action; never reveal surprise artist/track"],
+  ["Scenes: Hook close-up, Wide context, Detail sweep, Drop reveal, Logo/end card",
+   "Layers: background, subject cutout, foreground particles, text, logo, captions",
+   "Audio: beat grid, voice line, riser, impact, music bed ducked under voice",
+   "Exports: MP4 H.264, captions burned + SRT, poster frame, thumbnail"],
+  ["1) Choose hero photo and crop; 2) Separate layers; 3) Animate camera and lights",
+   "4) Cut on beat, add captions/voice; 5) Export and check phone/TV safe zones",
+   "Tools plan: CapCut/Premiere/After Effects/Runway-style workflow, values given step by step"],
+  ["Specs: 1080x1920 30 fps reel, 1920x1080 30 fps wide, loudness -14 LUFS, true peak -1 dBTP",
+   "Motion values: zoom 100->112 percent, parallax 12-24 px, pulse scale 1.0->1.04 on kick",
+   "Check face/logo not covered by captions or platform buttons"]),
+ "pdf_video": ("POFI PDF Video", "3 credits", [
+   "PDF-to-video plan: document becomes scenes with voice, subtitles, highlights and chapter cards",
+   "Structure: cover hook, problem, key points, diagram zoom, example, summary, call to action",
+   "Voice: short lines, one idea per scene, natural pauses, Spanish/English script options",
+   "Subtitles: burned captions + SRT, large readable type, highlight keywords in cyan"],
+  ["Scenes: Title, Agenda, Page highlight, Diagram zoom, Quote, Checklist, End card",
+   "Assets: page renders, cropped diagrams, icons, logo, background music bed",
+   "Timing: 6-10 s per idea, 130-150 words per minute voice, chapter markers",
+   "Exports: 16:9 lesson, 9:16 clips per chapter, MP4 + SRT + thumbnail + description"],
+  ["1) Extract outline and key pages; 2) Write scene script; 3) Record/generate voice",
+   "4) Animate highlights/zooms synced to voice; 5) Captions, loudness, export, QA",
+   "Tools plan: PDF render, editor timeline, TTS/voice, caption file, chapter metadata"],
+  ["Specs: 1920x1080 30 fps, voice -16 LUFS, music bed -24 dB under voice, captions 42 px minimum",
+   "Accessibility: captions, transcript, high contrast, no flashing above 3 per second",
+   "Rights: only use PDFs/images/music you own or are licensed to publish"]),
+ "board_exploded_video": ("POFI Board Exploded Video", "FREE", [
+   "Free AI exploded-view video plan: a board/card opens in layers and every internal component floats out in 3D and 2D",
+   "Scenes: closed board hero, screws/ports release, chips rise, traces light up, module labels, exploded blueprint, reassembly",
+   "Components: central core, memory, power, ports, capacitors, resistors, LEDs, bus connector and module chips",
+   "Prompts for image/video AI plus Blender/Unity camera, timing, captions and export specs"],
+  ["Layers: top shell/labels, chips, pins, traces, PCB, bottom ports; each layer separated on Z axis",
+   "2D blueprint: orthographic top view, coordinate grid, callout lines, module names, port names",
+   "3D view: slow orbit, exploded spacing 18-32 mm visual units, emissive ultraviolet/magenta/cyan traces",
+   "Exports: 9:16 reel, 16:9 lesson, transparent PNG frames, GLB/FBX exploded model spec"],
+  ["1) Choose board photo/blueprint; 2) List components and labels; 3) Build layer order",
+   "4) Generate keyframes: closed, opening, exploded, labeled, reassembled; 5) Animate between keyframes",
+   "6) Add voice/captions/beat cuts; 7) Export and check label readability on phone and TV"],
+  ["Video prompt: dark AI motherboard explodes into floating layers, central core chip rises first, module chips and ports separate cleanly, ultraviolet magenta cyan traces glow, labels appear, orthographic engineering blueprint, premium product film",
+   "Specs: 1080x1920 and 1920x1080, 30 fps, 8-15 s, captions minimum 42 px, loudness -14 LUFS",
+   "Safety/readability: no flashing above 3 per second, labels never covered, components keep identity and position logic"]),
+ "neural_network": ("POFI Neural Network", "3 credits", [
+   "Visual neural network plan: nodes, memory, learning loop and agent connections for POFI OS / Zordon / Morty",
+   "Architecture: input layer, memory/wiki layer, router/orchestrator, specialist agents, safety/Rick, output/action layer",
+   "Learning: capture result, score evidence, store correction, update routing weights, never self-authorize sensitive actions",
+   "Deliverables: blueprint, node map, data contracts, example code, metrics and offline-first deployment plan"],
+  ["Nodes: Cyclone authority, Zordon memory, Morty orchestrator max 4, Strange/Tony/Dexter/Neo/Bob/Designer/Anna/Bender/Akane/L/Rick specialists",
+   "Edges: task, context, memory recall, result, QA, audit; every edge has id, timestamp, owner and evidence",
+   "Memory: local wiki/vector index, transactional writes, corrections replace old claims, backup/checkpoint",
+   "Visual: dark board, glowing nodes, pulses along edges, node size by load, color by role, labels readable"],
+  ["1) Map nodes and jobs; 2) Define contracts and permissions; 3) Build router + queue + memory",
+   "4) Add specialist adapters; 5) Add QA/audit and learning log; 6) Test offline and restart recovery",
+   "Example code plan: Node(id, role, tools), Edge(from,to,type), route(task)->specialists, remember(result,evidence)"],
+  ["Metrics: task success, time, retries, memory hits, QA pass, user confirmation, no duplicate execution",
+   "Safety: Cyclone is maximum authority; delete/install/spend/secrets/firmware always need explicit confirmation",
+   "Offline: local models first, local storage, no indispensable external service; sync only when owner approves"]),
+
+ "building_architecture_pro": ("POFI Building Architecture Pro", "15 credits", [
+   "Premium complete POFI Building blueprint: the whole building for sale as architecture, floors, plates, agents, ports, central command, monorepo and offline operation",
+   "Floors: lobby/control, radio floor, studio floor, artist floor, assistant floor, architecture/3D/Unity/AR floor, security floor, memory/Zordon floor, plate/monorepo floor",
+   "Central command: Cyclone maximum authority, Morty orchestrator max 4 specialists, Zordon memory, Rick security/audit, Core health/checkpoint/offline",
+   "Offline-first: local Mac center, local models, localhost services, no indispensable cloud; internet only for preparation or owner-approved maintenance"],
+  ["Building: POFI-BUILDING/ floors/ plates/ agents/ ports/ command/ memory/ security/ media/ studio/ radio/ docs/ tests/",
+   "Plates: PLACA-23-OLLAMA local engine plus radio, voice, memory, queue, storage, functions, flows, brain, connector and media plates",
+   "Agents: Trend/Locutor/Set/Jingle/Crowd/Promo, Mix/Vocal/Mastering/DAW/Stem/Export, Cover/Lyric/Release, Assistant/Task/Voice, UI/Backend/Monorepo/3D/Video/Neural",
+   "Ports: Hub 3100, Backend 3102, Gateway 3109, Voice 3118, Core 3120, Edificio 3200, P24 3240, Ollama 11434; every port documented with owner and health check"],
+  ["1) Blueprint: floors, plates, agents, ports, data flow and authority; 2) Monorepo folders and contracts per plate",
+   "3) Build floor by floor: command, memory, security, radio, studio, assistant, visual/3D; 4) Connect only through local API/events",
+   "5) Test each plate: defined -> installed -> functional -> tested -> integrated -> offline verified",
+   "6) Restart/checkpoint/backup proof, Ethernet+Wi-Fi off proof, then mark building complete; never claim full offline before proof"],
+  ["Blueprint deliverables: 2D engineering plan, floor map, plate cards, port map, agent roster, monorepo tree, offline checklist, sales bundle map",
+   "Safety: delete/install/spend/secrets/firmware/unlock always need explicit Cyclone confirmation; agents never self-authorize",
+   "Acceptance: health green, Morty delegates max 4, Zordon recalls, Rick blocks sensitive, radio no-spoiler, restart recovery, offline proof"]),
+}
+def _builder(key, req):
+    name, price, plan, structure, steps, specs = BUILDER_AGENTS[key]
+    return BuilderResponse(
+        summary=f"{name} — {price}. Project: {req.project}. Goal: {req.goal}. Platform: {req.platform}. Style: {req.style}. Audience: {req.audience}.",
+        plan=plan, structure=structure, steps=steps, specs=specs,
+        checklist=["One clear deliverable and acceptance test", "Local-first/offline path where possible", "Rights/licenses checked for assets", "Test on phone, desktop and TV when visual", "Backup/version before publishing"],
+        note=f"{'Free gift' if price=='FREE' else ('Premium' if price=='15 credits' else 'Half-price')} builder agent: plans, specs, structure and step-by-step workflow only. It does not construct anything by itself; it does not render a final video/3D model, train a final neural network, deploy a backend, or publish anything by itself; use the plan in your tools and verify the result.")
+def backend_builder(req): return _builder("backend_builder", req)
+def monorepo_builder(req): return _builder("monorepo_builder", req)
+def board_3d_creator(req): return _builder("board_3d_creator", req)
+def photo_video(req): return _builder("photo_video", req)
+def pdf_video(req): return _builder("pdf_video", req)
+def board_exploded_video(req): return _builder("board_exploded_video", req)
+def neural_network(req): return _builder("neural_network", req)
+def building_architecture_pro(req): return _builder("building_architecture_pro", req)
