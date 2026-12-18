@@ -20,7 +20,7 @@ logica = limpiar((RAIZ/"pofi_radio/logic.py").read_text())
 chat = limpiar((RAIZ/"pofi_radio/chat.py").read_text())
 fabrica = limpiar((RAIZ/"pofi_radio/factory.py").read_text())
 # logic/chat import names from models: already defined above in the single file
-for nombre in ("trend_scout_agent", "locutor_agent", "set_producer_agent", "jingle_hook_agent", "crowd_reader_agent", "promo_writer_agent"):
+for nombre in ("trend_scout_agent", "locutor_agent", "set_producer_agent", "jingle_hook_agent", "crowd_reader_agent", "promo_writer_agent", "mix_doctor_agent", "vocal_chain_agent", "mastering_coach_agent", "daw_automator_agent", "stem_master_agent", "export_pipeline_agent", "cover_director_agent", "lyric_hook_agent", "release_planner_agent", "autonomous_assistant_agent", "task_agent_agent", "voice_assistant_agent", "loop_library_agent", "preset_pack_agent", "plugin_rack_agent"):
     agente = limpiar((RAIZ/f"agents/{nombre}.py").read_text())
     agente = agente.replace('if __name__ == "__main__":\n    agent.run()', "")
     contenido = (

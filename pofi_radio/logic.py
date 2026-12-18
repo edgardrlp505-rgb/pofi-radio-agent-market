@@ -24,6 +24,16 @@ from .models import (
     CrowdResponse,
     PromoRequest,
     PromoResponse,
+    MixRequest, MixResponse, VocalRequest, VocalResponse,
+    MasterRequest, MasterResponse,
+    DawRequest, DawResponse, StemRequest, StemResponse,
+    ExportRequest, ExportResponse,
+    CoverRequest, CoverResponse, LyricRequest, LyricResponse,
+    ReleaseRequest, ReleaseResponse,
+    AssistantRequest, AssistantResponse, TaskRequest, TaskResponse,
+    VoiceRequest, VoiceResponse,
+    LoopRequest, LoopResponse, PresetRequest, PresetResponse,
+    PluginRequest, PluginResponse,
 )
 
 
@@ -384,3 +394,551 @@ def promo_writer(req: PromoRequest) -> PromoResponse:
     caption, p3 = _protect(caption, secrets)
     return PromoResponse(headline=headline, promo_copy=copy, social_caption=caption,
                          hashtags=tags, surprise_protected=p1 and p2 and p3)
+
+
+# ---------------------------------------------------------------- Mix Doctor
+def mix_doctor(req: MixRequest) -> MixResponse:
+    p = _norm(req.problems)
+    diagnosis, eq, comp, side = [], [], [], []
+    if any(w in p for w in ("mud", "muddy", "boxy", "low end", "bass")):
+        diagnosis.append("Low-mid buildup is masking kick, bass and vocal clarity")
+        eq += ["High-pass non-bass tracks at 80-120 Hz, 18 dB/oct",
+               "Cut 250-400 Hz by 2-4 dB, Q 1.0, on pads/synths before boosting anything",
+               "Keep sub below 80 Hz mono; check phase against the kick"]
+    if any(w in p for w in ("kick", "bass", "clash", "pump")):
+        diagnosis.append("Kick and bass compete for the same transient and sustain")
+        side += [f"Sidechain bass from kick: threshold for 3-5 dB gain reduction, attack 0.1-1 ms, release {round(60000/req.bpm/4)} ms (16th-note at {req.bpm:g} BPM), lookahead on if available",
+                 "Choose one owner below 60 Hz: kick OR sub, not both at full level",
+                 "Shorten kick decay or bass note length before adding more compression"]
+    if any(w in p for w in ("harsh", "bright", "sibil", "piercing")):
+        diagnosis.append("Upper-mid harshness is likely stacking across synths/vocals")
+        eq += ["Dynamic EQ cut 3-6 kHz, 2-3 dB, only when it spikes",
+               "De-ess vocals 5-8 kHz before brightening the mix bus"]
+    if any(w in p for w in ("vocal", "buried", "quiet")):
+        diagnosis.append("Vocal lacks a clear pocket, not just volume")
+        eq += ["Cut competing synths 2-4 kHz by 1.5-3 dB during vocal phrases",
+               "Automate vocal +1 to +2 dB into choruses instead of one static level"]
+        comp.append("Vocal bus: 3:1, attack 5-10 ms, release 80-120 ms, 3-5 dB reduction, then a fast limiter catching 1-2 dB peaks")
+    if any(w in p for w in ("flat", "weak", "small", "thin")):
+        diagnosis.append("Contrast is missing: everything is loud, so nothing feels big")
+        comp += ["Parallel drum bus: 4:1, attack 10 ms, release 100 ms, blend 20-30% under dry drums",
+                 "Leave 3-6 dB headroom before mastering; loudness comes last"]
+    if not diagnosis:
+        diagnosis.append(f"No single fault named for {req.genre}; start with gain staging and reference matching")
+        eq += ["Gain-stage every track to peak near -12 dBFS before plugins",
+               "Reference A/B at equal loudness every 15 minutes"]
+    comp.append("Mix bus glue only: 2:1, attack 30 ms, release auto/200 ms, 1-2 dB reduction maximum")
+    if not side:
+        side.append("Sidechain pads/bass lightly from kick: 2-3 dB reduction, fast attack, release timed to groove")
+    return MixResponse(
+        diagnosis=diagnosis, eq_steps=eq, compression_steps=comp,
+        sidechain_steps=side,
+        checklist=["Mono check: kick, sub, snare and lead vocal stay centered",
+                   "Low-volume check: vocal, kick and snare still read at conversation level",
+                   "Reference check at matched loudness, not matched peak",
+                   "Export a 24-bit WAV premaster peaking near -6 dBFS"],
+        note="Audition-style assistant plan with exact starting values; it does not edit your audio file. Trust ears over numbers.")
+
+
+# --------------------------------------------------------------- Vocal Chain
+def vocal_chain(req: VocalRequest) -> VocalResponse:
+    style = _norm(req.style)
+    rap = any(w in style for w in ("rap", "hip", "trap"))
+    host = any(w in style for w in ("host", "stream", "podcast", "radio"))
+    chain = [
+        "1. Gain/clip gain: peaks -12 to -6 dBFS, average near -18 dBFS; fix level before plugins",
+        "2. Cleanup EQ: high-pass 70-90 Hz (singer) / 60-80 Hz (rapper) / 80-100 Hz (host), 18 dB/oct",
+        "3. Subtractive EQ: cut boxiness 300-500 Hz by 2-3 dB Q1; cut nasal 800 Hz-1 kHz by 1-2 dB if needed",
+        "4. De-esser: 5-8 kHz band, threshold for 3-6 dB reduction only on S/T sounds",
+        "5. Compressor 1 (leveling): 3:1, attack 5-10 ms, release 80-120 ms, 3-5 dB gain reduction",
+        "6. Compressor 2 (character, optional): 2:1, attack 20-30 ms, release 150-250 ms, 1-3 dB reduction",
+        "7. Presence EQ: gentle shelf +1.5 to +3 dB at 10-12 kHz after de-essing, never before",
+        "8. Saturation: 5-15% drive / -20 to -14 dB blend for density without fizz",
+    ]
+    if rap:
+        chain += ["9. Ad-lib bus: high-pass 300 Hz, low-pass 8 kHz, delay 1/8 dotted, feedback 20-30%, tucked -8 to -12 dB under lead",
+                  "10. Lead delay throw: 1/4 note, feedback 25%, high-pass delay return 300 Hz, automate only phrase endings"]
+    elif host:
+        chain += ["9. Broadcast density: limiter ceiling -3 dBFS for voice bus, 1-2 dB reduction on peaks",
+                  "10. Room control: expander/gate threshold just below speech, attack 1 ms, release 150-250 ms"]
+    else:
+        chain += ["9. Reverb send: plate/hall 1.6-2.4 s decay, pre-delay 30-60 ms, high-pass return 250 Hz, low-pass return 6-8 kHz",
+                  "10. Delay send: 1/8 or dotted 1/8, feedback 20-35%, sidechain delay from lead vocal 2-4 dB"]
+    tips = [f"Mic ({req.microphone}): 15-20 cm distance, slightly off-axis, pop filter 5-8 cm from capsule",
+            "Record dry at 24-bit/48 kHz; print effects later, keep a clean take",
+            "Comp the best phrases first, tune timing before tuning pitch"]
+    if "harsh" in _norm(req.problem) or "sibil" in _norm(req.problem):
+        tips.append("Harsh S: move mic 2-3 cm off-axis and lower de-esser threshold before cutting all treble")
+    if "buried" in _norm(req.problem):
+        tips.append("Buried vocal: cut music 2-4 kHz by 2 dB and automate vocal phrases +1.5 dB")
+    return VocalResponse(chain=chain,
+        settings=[f"Style: {req.style} | Genre: {req.genre}",
+                  "Target vocal bus peak: -6 to -3 dBFS before mix bus",
+                  "Reverb/delay on sends, not inserts, so dry vocal stays upfront"],
+        recording_tips=tips,
+        note="Audition-style vocal chain plan with exact starting values; it does not process your recording.")
+
+
+# ------------------------------------------------------------ Mastering Coach
+PLATFORMS = {
+    "spotify": ("-14 LUFS integrated (normalization target)", "-1.0 dBTP"),
+    "youtube": ("-14 LUFS integrated", "-1.0 dBTP"),
+    "apple": ("-16 LUFS integrated", "-1.0 dBTP"),
+    "apple music": ("-16 LUFS integrated", "-1.0 dBTP"),
+    "tidal": ("-14 LUFS integrated", "-1.0 dBTP"),
+    "soundcloud": ("-14 to -10 LUFS integrated", "-1.0 dBTP"),
+    "club": ("-8 to -6 LUFS integrated for DJ/club version", "-0.3 dBTP"),
+    "dj": ("-8 to -6 LUFS integrated for DJ/club version", "-0.3 dBTP"),
+    "podcast": ("-16 LUFS stereo / -19 LUFS mono", "-1.0 dBTP"),
+}
+
+def mastering_coach(req: MasterRequest) -> MasterResponse:
+    target, ceiling = PLATFORMS.get(_norm(req.platform), ("-14 LUFS integrated", "-1.0 dBTP"))
+    warnings = []
+    if req.true_peak_db > -1.0:
+        warnings.append(f"True peak {req.true_peak_db:g} dBTP is above the safe ceiling; set limiter ceiling to {ceiling} with true-peak detection on")
+    if req.current_lufs > -8:
+        warnings.append("Very loud master: streaming normalization will turn it down; check punch and low-end distortion after limiting")
+    if req.current_lufs < -18:
+        warnings.append("Quiet master: raise limiter input in 1 dB steps and re-check transients; do not just normalize peaks")
+    chain = [
+        "1. Corrective EQ: high-pass 20-25 Hz only if rumble exists; fix mix problems in the mix first",
+        "2. Stereo control: mono below 80-100 Hz; check side channel for phasey bass",
+        "3. Bus compression: 1.5:1 to 2:1, attack 30 ms, release 150-250 ms, 0.5-1.5 dB reduction",
+        "4. Saturation/clipping (optional, electronic genres): clip 1-2 dB of drum peaks before limiter",
+        "5. Limiter: true-peak on, ceiling " + ceiling + ", increase input until short-term loudness matches target without pumping",
+        "6. Dither only when reducing bit depth for final 16-bit export; keep 24-bit WAV master undithered",
+    ]
+    return MasterResponse(target_lufs=target, true_peak_ceiling=ceiling, chain=chain,
+        export_checklist=[f"Platform: {req.platform} | Genre: {req.genre}",
+                          "Export WAV 24-bit/48 kHz (or session sample rate), no MP3 as master",
+                          "Check intro/outro tails, fades 5-10 ms minimum to avoid clicks",
+                          "Listen start-to-finish on phone speaker, earbuds and car/club system",
+                          "Keep an instrumental and a clean version beside the master"],
+        warnings=warnings or ["No loudness red flags from the numbers provided; still verify with a true-peak meter"],
+        note="Mastering plan with exact targets; it does not master your audio file. Platform targets change, verify before release.")
+
+
+
+# -------------------------------------------------------------- DAW Automator
+DAW_PLANS = {
+    "fl": ("FL Studio",
+        ["Template channels: KICK, SNARE/CLAP, HATS, BASS/SUB, SYNTHS, VOCALS, FX, MASTER; color-code drums red, bass purple, vocals cyan",
+         "Mixer inserts: 1 Drums bus, 2 Bass bus, 3 Music bus, 4 Vocal bus, 5 FX returns, Master last with limiter only at export stage",
+         "Save as template: File > Save as template after setting tempo, time signature and sample rate 48 kHz"],
+        ["Route kick to its own mixer track, then sidechain bass track to kick: Fruity Limiter > Sidechain input = kick, threshold for 3-5 dB reduction, attack 1 ms, release 80-150 ms",
+         "Route vocals to Vocal bus; sends: reverb 15-25%, delay 10-20%, parallel compression 20% blend",
+         "Playlist markers: Intro, Build, Drop, Break, Drop 2, Outro; name patterns by section, not Pattern 1/2/3"],
+        ["Ctrl+B duplicate pattern/clip, Ctrl+L link channel to mixer track, Alt+click solo, F9 mixer, F5 playlist, Ctrl+Shift+H humanize",
+         "Macro: Patcher preset 'POFI Vocal' = EQ > de-esser > comp > saturation; Patcher 'POFI Sidechain' mapped to one knob 0-100%"],
+        ["Automate filter cutoff and vocal delay throws with automation clips; name them AUTO_cutoff, AUTO_delay_throw",
+         "Use Edison/NewTone only on copies; keep dry vocal clips muted on a BACKUP track"]),
+    "ableton": ("Ableton Live",
+        ["Template tracks/groups: DRUMS, BASS, MUSIC, VOCALS, FX returns A Reverb / B Delay, MASTER; save as default Live Set template",
+         "Session defaults: 48 kHz, buffer 128 samples recording / 512 mixing, warp long samples to Complex Pro",
+         "Racks: 'POFI Vocal Rack', 'POFI Drum Bus', 'POFI Sidechain' with macros mapped before saving template"],
+        ["Sidechain: Compressor on bass, Sidechain ON, Audio From = Kick (Post FX), ratio 4:1, attack 0.1-1 ms, release 80-150 ms, 3-5 dB reduction",
+         "Returns: A Reverb high-passed 250 Hz, B Delay dotted 1/8 high-passed 300 Hz; sends from vocal/music only",
+         "Freeze/flatten heavy synth tracks before mixing; keep MIDI originals disabled in a BACKUP group"],
+        ["Cmd/Ctrl+D duplicate, Cmd/Ctrl+E split, Cmd/Ctrl+L loop selection, Tab Session/Arrangement, 0 deactivate clip, A automation mode",
+         "Macro map: Rack Macro 1 = sidechain amount, 2 = vocal air, 3 = delay throw, 4 = master drive; name macros, never leave Macro 1"],
+        ["Draw automation in Arrangement for filter, send throws and vocal rides; use clip envelopes for per-clip repeats",
+         "Export stems: File > Export Audio/Video > Rendered Track = All Individual Tracks, WAV 24-bit, normalize OFF"]),
+    "logic": ("Logic Pro",
+        ["Template tracks/stacks: DRUMS, BASS, MUSIC, VOCALS, FX auxes; save Project Template with screenset 1 Arrange, 2 Mixer, 3 Piano Roll",
+         "Project settings: 48 kHz, 24-bit recording, low-latency mode for tracking, buffer 128 recording / 512 mixing",
+         "Channel strip settings: 'POFI Vocal', 'POFI Drum Bus', 'POFI Master' saved in template"],
+        ["Sidechain: Compressor on bass, Side Chain input = Kick bus, ratio 4:1, attack 1 ms, release 80-150 ms, 3-5 dB reduction",
+         "Aux sends: Bus 10 Reverb, Bus 11 Delay, Bus 12 Parallel Comp; pre-fader only for delay throws",
+         "Track stacks for drums/vocals; bounce in place heavy software instruments, keep MIDI muted backup"],
+        ["Cmd+D duplicate, Cmd+T split at playhead, L loop, A automation, X mixer, E editor, Cmd+B bounce",
+         "Smart Controls map: knob 1 sidechain, 2 vocal presence, 3 reverb send, 4 delay throw; save as patch"],
+        ["Track automation for vocal rides and filter moves; region automation for clip-level repeats",
+         "Export stems: File > Export > All Tracks as Audio Files, WAV 24-bit, normalize OFF, include volume/pan only if intended"]),
+}
+
+def daw_automator(req: DawRequest) -> DawResponse:
+    key = _norm(req.daw)
+    plan_key = "fl" if "fl" in key or "fruity" in key else "logic" if "logic" in key else "ableton"
+    name, template, routing, macros, automation = DAW_PLANS[plan_key]
+    goal = _norm(req.goal)
+    extra = []
+    if "vocal" in goal or "record" in goal:
+        extra.append("Vocal session: record dry takes on separate lanes, comp first, then tune timing before pitch; keep one clean backup take muted")
+    if "stem" in goal or "export" in goal:
+        extra.append("Stem export: render drums, bass, music, vocals, FX and full mix; normalize OFF, same start point for every stem")
+    if "sidechain" in goal:
+        extra.append("Sidechain check: solo kick+bass, aim 3-5 dB pumping on bass only; if whole mix pumps, move sidechain off the master")
+    return DawResponse(daw=name, template=template + [f"Goal: {req.goal} | Genre: {req.genre} | Level: {req.level}"],
+        routing_steps=routing, macros_shortcuts=macros,
+        automation_steps=automation + extra,
+        checklist=["Save template before recording; version projects Song_v01, Song_v02, never overwrite the only copy",
+                   "Name tracks, buses, automation and exports by function, not by plugin",
+                   "Backup project + stems in two places before mastering"],
+        note="Exact DAW workflow plan; it does not control FL Studio, Ableton or Logic Pro for you.")
+
+
+# ---------------------------------------------------------------- Stem Master
+def stem_master(req: StemRequest) -> StemResponse:
+    stems = [s.strip().lower() for s in re.split(r"[,+|/]", req.stems) if s.strip()] or ["drums", "bass", "vocals", "synths", "fx"]
+    target, ceiling = PLATFORMS.get(_norm(req.platform), ("-14 LUFS integrated", "-1.0 dBTP"))
+    balance = []
+    rules = {
+        "drums": "Drums stem: peak -8 to -6 dBFS, glue comp 2:1 attack 30 ms release 150 ms, 1-2 dB reduction; keep kick/snare mono",
+        "kick": "Kick stem: mono, no stereo widener; check phase with sub before any limiter",
+        "bass": "Bass/sub stem: mono below 80-100 Hz, sidechain from kick 3-5 dB, peak -8 to -6 dBFS",
+        "sub": "Sub stem: mono, sine-clean, -10 to -8 dBFS peak, no reverb",
+        "vocals": "Vocal stem: peak -6 to -3 dBFS, de-ess 5-8 kHz, ride phrases +1.5 dB into choruses",
+        "vocal": "Vocal stem: peak -6 to -3 dBFS, de-ess 5-8 kHz, ride phrases +1.5 dB into choruses",
+        "synths": "Synth/music stem: cut 250-400 Hz 2 dB if muddy, width above 200 Hz only",
+        "music": "Music stem: cut 250-400 Hz 2 dB if muddy, width above 200 Hz only",
+        "fx": "FX stem: reverb/delay returns high-passed 250-300 Hz, tucked 3-6 dB under dry signal",
+        "guitars": "Guitar stem: high-pass 80-100 Hz, pan doubles L/R, leave center for vocal/kick",
+        "piano": "Piano stem: high-pass 60-80 Hz, gentle 300 Hz cut if it masks vocal",
+    }
+    for s in stems:
+        balance.append(rules.get(s, f"{s.title()} stem: gain-stage peak near -10 dBFS, clean mud before adding loudness"))
+    warnings = []
+    if req.current_lufs > -8:
+        warnings.append("Stems already very loud: lower stem gains 2-3 dB before bus limiting or transients will flatten")
+    if req.current_lufs < -18:
+        warnings.append("Stems quiet: raise balance first, then limiter input in 1 dB steps; do not normalize each stem")
+    return StemResponse(stem_balance=balance,
+        bus_processing=["Sum stems with master fader at 0, premaster peak near -6 dBFS before mastering chain",
+                        "Bus comp 1.5:1-2:1, attack 30 ms, release 150-250 ms, 0.5-1.5 dB reduction",
+                        "Stereo: mono below 80-100 Hz; widen only synths/FX above 200 Hz",
+                        f"Limiter true-peak ON, ceiling {ceiling}; match {target} without pumping"],
+        loudness_target=f"{target}, ceiling {ceiling} ({req.platform})",
+        checklist=[f"Genre: {req.genre} | Stems: {', '.join(stems)}",
+                   "All stems same start point, same sample rate, WAV 24-bit, normalize OFF",
+                   "Null check: stems summed should match premaster balance; no missing FX tails",
+                   "Keep instrumental, clean and acapella stem exports beside the master"],
+        warnings=warnings or ["No loudness red flags from the number provided; verify with true-peak meter"],
+        note="Stem mastering plan with exact values; it does not process or master your audio files.")
+
+
+# ------------------------------------------------------------- Export Pipeline
+def export_pipeline(req: ExportRequest) -> ExportResponse:
+    slug = lambda s: re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_")
+    base = f"{slug(req.artist)}_-_{slug(req.title)}"
+    platforms = [p.strip().lower() for p in req.platforms.split(",") if p.strip()]
+    names = [f"{base}_{req.version}_MASTER_24bit_48k.wav",
+             f"{base}_{req.version}_INSTRUMENTAL_24bit_48k.wav",
+             f"{base}_{req.version}_CLEAN_24bit_48k.wav",
+             f"{base}_{req.version}_ACAPELLA_24bit_48k.wav",
+             f"{base}_{req.version}_DJ_EXTENDED_24bit_48k.wav",
+             f"{base}_{req.version}_PREVIEW_320kbps.mp3"]
+    formats = ["Master: WAV 24-bit/48 kHz, true-peak -1.0 dBTP streaming / -0.3 dBTP DJ version",
+               "Preview/social: MP3 320 kbps or AAC 256 kbps, never as the only master",
+               "Video/social audio: WAV 48 kHz for editors; loudness -14 LUFS YouTube/TikTok-safe",
+               "Stems: WAV 24-bit, same start, normalize OFF, folder STEMS_v01"]
+    if any("spotify" in p or "apple" in p or "tidal" in p for p in platforms):
+        formats.append("Streaming delivery: WAV 24-bit via distributor, -14 LUFS Spotify/Tidal, -16 LUFS Apple Music target")
+    if any("dj" in p or "pool" in p or "beatport" in p for p in platforms):
+        formats.append("DJ pool/club: extended intro/outro 16-32 bars, WAV or AIFF, key/BPM in filename metadata")
+    return ExportResponse(file_names=names, formats=formats,
+        metadata=[f"Artist: {req.artist} | Title: {req.title} | Version: {req.version} | Genre: {req.genre}",
+                  "Embed: title, artist, album/single, year, genre, ISRC if assigned, explicit flag if needed",
+                  "Cover art: 3000x3000 JPG/PNG, sRGB, no URLs/social handles for streaming stores",
+                  "Credits file: writers, producers, featured artists, splits, sample clearances"],
+        release_checklist=["Listen full exports start-to-finish; check tails, clicks, silence at head/tail",
+                           "Upload private/unlisted preview first; verify loudness after platform processing",
+                           "Pitch playlists 7+ days before release when distributor allows",
+                           "Archive project, stems, masters and artwork in two places with version folder"],
+        folder_structure=[f"{base}/01_PROJECT", f"{base}/02_STEMS", f"{base}/03_MASTERS",
+                          f"{base}/04_ARTWORK", f"{base}/05_PROMO", f"{base}/06_CREDITS_METADATA"],
+        note="Export and release plan with exact names/formats; it does not export from your DAW or upload for you.")
+
+
+# --------------------------------------------------------------- Cover Director
+def cover_director(req: CoverRequest) -> CoverResponse:
+    vibe = _norm(req.vibe)
+    genre = _norm(req.genre)
+    if "acid" in vibe or "dubstep" in genre:
+        scene = "a giant glowing lemon sliced open like a speaker cone, ultraviolet light leaking from the bass waves"
+        palette = ["Void black #0A0A0F", "Ultraviolet #7C4DFF", "Acid cyan #00D2FF", "Lemon highlight #E8FF47"]
+        typeface = "condensed extra-bold sans, tight tracking, slight italic for motion"
+    elif "dark" in vibe or "techno" in genre:
+        scene = "a lone chrome monolith in fog, one red signal light, brutal warehouse geometry"
+        palette = ["Charcoal #111116", "Signal red #FF2A2A", "Concrete gray #8A8A92", "Bone white #F2EFE6"]
+        typeface = "industrial grotesk, all caps, wide letter spacing"
+    elif "melodic" in vibe or "pop" in genre:
+        scene = "the artist silhouette inside a sunrise gradient, soft glass shapes and floating particles"
+        palette = ["Deep violet #2B1055", "Coral #FF7A59", "Sky cyan #59D7FF", "Warm white #FFF6E9"]
+        typeface = "clean geometric sans, sentence case title, generous breathing room"
+    else:
+        scene = f"one bold symbolic object that visualizes {req.title}, dramatic rim light, uncluttered background"
+        palette = [c.strip() for c in req.colors.split(",") if c.strip()] or ["black", "violet", "cyan"]
+        typeface = "bold display sans, readable at thumbnail size"
+    return CoverResponse(
+        concept=f"{req.artist} — {req.title}: {scene}. One hero object, no collage, instant read for {req.audience}.",
+        image_prompt=(f"Album cover art direction, square 1:1, {scene}, {req.genre} energy, {req.vibe} mood, "
+                      f"palette {', '.join(palette)}, cinematic contrast, ultra clean composition, "
+                      "no text, no letters, no watermark, leave negative space at top for artist name and bottom for title"),
+        typography=[f"Artist: {typeface}; top third, largest text after the hero object",
+                    "Title: same family, 55-65% of artist size, bottom third",
+                    "Thumbnail test: artist + title readable at 80x80 px; if not, remove words or enlarge",
+                    "Keep 8% safe margin on every edge; no URLs or social handles for streaming stores"],
+        color_palette=palette,
+        formats=["Streaming cover: 3000x3000 px, JPG or PNG, sRGB",
+                 "Social vertical: 1080x1920 px story/reel cover, hero object centered above title",
+                 "Social square/post: 1080x1080 px and 1080x1350 px crops",
+                 "Video thumbnail: 1280x720 px, title max 4 words, face/object on one side"],
+        checklist=["Export text and no-text versions", "Check grayscale contrast and small-size readability",
+                   "Confirm image rights/license and font license before commercial release",
+                   "Archive layered source file plus final exports with version names"],
+        note="Art direction, image prompt, typography and format plan only; it does not generate the image or clear rights.")
+
+
+# --------------------------------------------------------------- Lyric Hook
+def lyric_hook(req: LyricRequest) -> LyricResponse:
+    theme = req.theme.strip().rstrip(".")
+    style = _norm(req.style)
+    words = [w.strip() for w in req.keywords.split(",") if w.strip()] or ["bass", "light", "night"]
+    w1, w2, w3 = (words + words + words)[:3]
+    if "rap" in style:
+        hook = [f"{theme}, turn the pressure up", f"Whole room jumping when the {w1} hit us",
+                f"No small talk, let the {w2} lift us", f"Run it back, run it back, that's the ritual"]
+        scheme = "AABB couplets, end rhymes on bars 2 and 4; internal rhyme before each drop"
+        tips = ["Record the hook twice: lead centered, shout doubles left/right at -8 dB",
+                "Leave the last word before the drop dry and short for impact"]
+    elif "dj" in style or "chant" in style or "host" in style:
+        hook = [f"Hands up — {theme}!", f"When I say {w1}, you say {w2}!",
+                f"One more time, make the whole floor move!", f"Surprise locked, let the bass talk!"]
+        scheme = "Call-and-response chant, 4 bars, repeat line 1 as the crowd answer"
+        tips = ["Keep each line under 2 seconds at performance tempo", "Never name the surprise artist or track"]
+    else:
+        hook = [f"{theme}, shining through the night", f"Your heartbeat turns the {w1} into light",
+                f"Hold me in the {w2}, don't let go", f"We rise with the {w3}, then we glow"]
+        scheme = "ABAB hook: night/light slant rhyme, go/glow perfect rhyme; title in line 1"
+        tips = ["Sing line 1 close and intimate, open vowels on lines 3-4",
+                "Stack harmony a third above on the title phrase only"]
+    bars = "8 bars" if req.bpm >= 130 else "4 bars"
+    return LyricResponse(
+        hook_lines=hook,
+        verse_start=[f"Started with a whisper, now the {w1} is calling",
+                     f"Every little heartbeat got the whole room falling",
+                     f"Paint it in {req.mood} colors, let the future in",
+                     f"This is where the story and the bass begin"],
+        structure=[f"Intro tag: 2 bars, title phrase whispered", f"Hook: {bars}, repeat twice",
+                   "Verse: 8 bars, story detail, end on a question", f"Pre-drop: 4 bars, shorten lines, raise pitch",
+                   "Drop/chorus: hook chant, space for crowd answer", "Outro: title phrase + artist tag"],
+        rhyme_scheme=scheme,
+        performance_tips=tips + [f"Tempo map: write at {req.bpm:g} BPM; mark breaths every 2 bars",
+                                 "Clear samples/interpolations and register splits before release"],
+        note="Original short hook and structure plan only; it does not record vocals or guarantee chart performance.")
+
+
+# --------------------------------------------------------------- Release Planner
+def release_planner(req: ReleaseRequest) -> ReleaseResponse:
+    days = 14 if req.days <= 21 else 30
+    if days == 14:
+        timeline = ["Day -14: lock master, cover, credits, ISRC/distributor upload",
+                    "Day -10: pitch playlists and DJ pools; send private preview to 10 DJs",
+                    "Day -7: teaser 1 hook video + cover reveal; open pre-save",
+                    "Day -4: behind-the-scenes production clip; lyric/hook challenge post",
+                    "Day -2: countdown story, email/message list, schedule release posts",
+                    "Day 0: release live post, pin links, reply to every comment in first 2 hours",
+                    "Day +2: performance clip with strongest 15 seconds",
+                    "Day +5: DJ support repost, remix/stem teaser, pitch follow-ups",
+                    "Day +9: lyric visual or live session", "Day +14: metrics review and next-single decision"]
+    else:
+        timeline = ["Day -30: lock master, cover, credits, splits, distributor upload",
+                    "Day -25: audience warm-up: studio clip, story poll, cover options",
+                    "Day -21: playlist/DJ pool pitch; private preview to DJs and creators",
+                    "Day -14: pre-save live, teaser 1 hook, press/blog one-sheet sent",
+                    "Day -10: production breakdown video and lyric snippet",
+                    "Day -7: creator seeding, dance/challenge prompt, countdown series",
+                    "Day -3: listening-party announcement, email/message list",
+                    "Day 0: release live post, pin links, live Q&A, reply fast for 2 hours",
+                    "Day +3: strongest hook clip with captions and comment prompt",
+                    "Day +7: DJ support compilation, remix/stem teaser",
+                    "Day +14: acoustic/live/visualizer version", "Day +21: fan content repost and playlist follow-up",
+                    "Day +30: metrics review, retarget savers, announce next release"]
+    return ReleaseResponse(
+        timeline=timeline,
+        content_plan=["Hook first: 3 short videos using the same 7-15 second title moment",
+                      "Proof: studio session, mix/master before-after, cover design process",
+                      "Participation: duet/stitch prompt, lyric fill-in, DJ transition challenge",
+                      f"Platforms: {req.platforms}; native captions and cover frame for every post"],
+        pitch=(f"{req.artist} releases '{req.title}', a {req.genre} single built for {req.goal}. "
+               "Private preview, clean/extended versions, cover and credits are ready; "
+               "early DJ support and playlist consideration are welcome."),
+        checklist=["Master, clean, instrumental and extended versions exported",
+                   "Cover 3000x3000, credits/splits, ISRC, explicit flag and lyrics checked",
+                   "Pre-save, smart link, artist profiles and pinned posts updated",
+                   "Pitch sent before distributor deadline; follow-up dates in calendar"],
+        metrics=["Saves per listener and playlist adds, not streams alone",
+                 "Completion rate on hook videos and shares per 1,000 views",
+                 "DJ plays/downloads, comments naming the title hook, follower conversion"],
+        note=f"{days}-day release plan and pitch text only; it does not distribute the song or guarantee playlist placement.")
+
+# --------------------------------------------------------------- Autonomous Assistant
+_SPECIALISTS = [
+    (("trend", "genre", "city", "set theme"), "POFI Trend Scout", "scan genre, city and vibe; return BPM and energy arc"),
+    (("host", "announce", "radio show", "locutor", "surprise"), "POFI Locutor", "write no-spoiler host copy"),
+    (("order tracks", "track order", "playlist", "set list"), "POFI Set Producer", "order tracks by BPM, energy and Camelot key"),
+    (("jingle", "slogan", "chant"), "POFI Jingle Hook", "create sonic identity, hook and chant"),
+    (("crowd", "dancefloor", "audience energy"), "POFI Crowd Reader", "read crowd energy and choose the next DJ move"),
+    (("promo", "caption", "hashtag", "social"), "POFI Promo Writer", "write promo copy and social captions"),
+    (("mix", "muddy", "kick", "bass clash"), "POFI Mix Doctor", "diagnose mix problems with exact starting values"),
+    (("vocal", "singer", "rapper", "microphone"), "POFI Vocal Chain", "build the vocal recording and processing chain"),
+    (("master", "lufs", "loudness"), "POFI Mastering Coach", "set loudness target and mastering checklist"),
+    (("daw", "ableton", "fl studio", "logic"), "POFI DAW Automator", "plan DAW template, routing and automation"),
+    (("stem",), "POFI Stem Master", "balance stems and prepare stem-master checklist"),
+    (("export", "metadata", "file name"), "POFI Export Pipeline", "prepare formats, names, metadata and folders"),
+    (("cover", "artwork", "poster"), "POFI Cover Director", "direct cover concept, prompt and typography"),
+    (("lyric", "hook", "verse"), "POFI Lyric Hook", "write original hook and song structure"),
+    (("release", "launch", "playlist pitch"), "POFI Release Planner", "build release timeline, content and pitch"),
+]
+_SENSITIVE = ("delete", "erase", "format", "pay", "buy", "purchase", "spend", "password", "secret", "unlock", "publish", "send email", "transfer")
+
+def _delegations(text: str) -> list[str]:
+    low = _norm(text)
+    found = [f"{name}: {job}" for keys, name, job in _SPECIALISTS if any(k in low for k in keys)]
+    return found or ["POFI Task Agent: break the goal into owned, verifiable tasks",
+                     "POFI Voice Assistant: turn the next safe step into a spoken command"]
+
+def autonomous_assistant(req: AssistantRequest) -> AssistantResponse:
+    delegation = _delegations(req.goal + " " + req.context)
+    sensitive = any(w in _norm(req.goal + " " + req.constraints) for w in _SENSITIVE)
+    plan = ["1. Lock the objective, deadline, constraints and definition of done",
+            "2. Recall context and list assets already available",
+            "3. Delegate specialist work agent-to-agent; run independent tasks in parallel (max 4)",
+            "4. Verify every result against the checklist before announcing or publishing",
+            "5. Report what is done, what is blocked and the single next action"]
+    if sensitive:
+        plan.insert(3, "3b. Stop for explicit human confirmation before any sensitive, destructive or spending step")
+    return AssistantResponse(
+        objective=f"{req.goal.strip()} — deadline: {req.deadline}",
+        plan=plan, delegation=delegation,
+        memory_context=[f"Context to remember: {req.context}", f"Constraints: {req.constraints}",
+                        "House rule: never reveal the surprise artist or track",
+                        "Keep a checkpoint after each verified step so work can resume"],
+        checklist=["Objective and deadline confirmed", "Specialists assigned with one owner per task",
+                   "Sensitive steps confirmed by the human", "Outputs verified, not assumed",
+                   "Final report: done / blocked / next action"],
+        next_action=f"Start with {delegation[0].split(':')[0]} and verify its output before continuing.",
+        note="Autonomous-assistant brain: it plans, delegates by protocol and verifies. It does not control real devices, accounts or payments without a connected integration and human confirmation.")
+
+# --------------------------------------------------------------- Task Agent
+def task_agent(req: TaskRequest) -> TaskResponse:
+    parts = [p.strip(" .") for p in re.split(r",|;|\band then\b|\bthen\b|\band\b", req.command) if len(p.strip()) > 3]
+    if not parts:
+        parts = [req.command.strip()]
+    tasks, owners, verification = [], [], []
+    for i, part in enumerate(parts[:12], 1):
+        owner = _delegations(part)[0].split(":")[0]
+        tasks.append(f"T{i}. {part[0].upper() + part[1:]}")
+        owners.append(f"T{i} -> {owner} ({req.team})")
+        verification.append(f"T{i}: evidence required — output, file, link, screenshot or test result; no evidence, not done")
+    priorities = [f"P0: {tasks[0]}", "P1: tasks that unblock other specialists",
+                  "P2: polish, promo and optional improvements",
+                  f"Deadline guard: re-plan if any P0 task slips past {req.deadline}"]
+    risks = ["Ambiguous command: confirm objective before delegating",
+             "Sensitive or destructive step: explicit human confirmation required",
+             "Specialist offline: reassign, never silently drop the task",
+             "Unverified claim: mark blocked until evidence exists"]
+    return TaskResponse(tasks=tasks, priorities=priorities, owners=owners,
+                        verification=verification, risks=risks,
+                        note="Task planning and verification protocol only; execution happens through connected agents/tools and human confirmation for sensitive steps.")
+
+# --------------------------------------------------------------- Voice Assistant
+def voice_assistant(req: VoiceRequest) -> VoiceResponse:
+    cmd = _norm(req.command); ctx = _norm(req.context)
+    sensitive = any(w in cmd for w in _SENSITIVE)
+    if any(w in cmd for w in ("radio", "show", "announce", "surprise", "host")):
+        intent, action = "radio_show_control", "Delegate to POFI Locutor + POFI Crowd Reader: announce with no spoiler and read crowd energy"
+        reply = "On it. The surprise stays locked until it drops."
+    elif any(w in cmd for w in ("mix", "vocal", "master", "record", "studio", "daw", "ableton", "logic", "fl studio")):
+        intent, action = "studio_assistant", "Delegate to POFI Mix Doctor / Vocal Chain / Mastering Coach / DAW Automator with exact starting values"
+        reply = "Studio mode. I will prepare the chain and checklist."
+    elif any(w in cmd for w in ("light", "lights", "temperature", "door", "lock", "home", "room")):
+        intent, action = "home_control_request", "Prepare the home action and require a connected home integration before executing"
+        reply = "I can prepare that, but I need a connected home integration to execute it."
+    elif any(w in cmd for w in ("remind", "schedule", "task", "plan", "organize")):
+        intent, action = "task_planning", "Delegate to POFI Task Agent: priorities, owners and verification"
+        reply = "Planned. I will track it until it is verified done."
+    else:
+        intent, action = "general_assistant", "Delegate to POFI Autonomous Assistant: plan, assign specialists and verify"
+        reply = "On it. I will plan it, delegate it and verify the result."
+    confirmation = sensitive and not req.confirmed
+    if confirmation:
+        action = "STOP: sensitive action detected. Ask for explicit confirmation before delegating or executing: " + action
+        reply = "That is a sensitive action. Confirm explicitly and I will continue."
+    return VoiceResponse(intent=intent, action=action,
+        safety=("Sensitive: explicit confirmation required" if sensitive else "Safe: no destructive, spending or secret step detected")
+               + f"; context={ctx or 'general'}",
+        confirmation_required=confirmation, spoken_reply=reply,
+        note="Voice-command brain for radio, studio and home: it detects intent and delegates by protocol. It does not control real devices without a connected integration.")
+
+# --------------------------------------------------------------- Loop Library (free)
+def loop_library(req: LoopRequest) -> LoopResponse:
+    genre = _norm(req.genre) or "electronic"; bpm = round(req.bpm)
+    swing = "0-8% swing" if bpm >= 130 else "12-18% swing"
+    recipes = [
+        f"Drums {req.bars} bars: kick on 1 and the 'and' before 3, snare/clap on 2 and 4, closed hats 16ths at {swing}, open hat offbeat, ghost snare at -18 dB",
+        f"Bass {req.bars} bars in {req.key}: root notes locked to kick, octave jump on bar {max(1, req.bars-1)}, filter cutoff 300 Hz -> 2.5 kHz, sidechain release {round(60000/bpm/4)} ms",
+        f"Synth {req.bars} bars in {req.key}: two-note motif, answer phrase in the last bar, detune +7 cents, delay dotted 1/8 at {round(60000/bpm*0.75)} ms, feedback 28%",
+        f"FX {req.bars} bars: reverse cymbal into bar 1, noise riser last 2 bars, impact on the drop, silence for 1 beat before the drop",
+        f"Percussion top loop: shaker 16ths high-passed at 6 kHz, tambourine on offbeats, volume -16 dB under the kick",
+    ]
+    return LoopResponse(recipes=recipes,
+        usage=[f"Set project to {bpm} BPM and {req.key}; record or program each recipe as your own original loop",
+               "Print dry and wet versions; keep one empty bar version for transitions",
+               "Chop bar 4 differently for intro, drop and outro so the loop never feels static",
+               "Layer only one sub-bass loop at a time; check mono compatibility below 120 Hz"],
+        naming=[f"{genre}_{bpm}bpm_{req.key.replace(' ', '').replace('/', '-')}_drums_{req.bars}bar.wav",
+                f"{genre}_{bpm}bpm_bass_{req.bars}bar.wav", f"{genre}_{bpm}bpm_synth_{req.bars}bar.wav"],
+        licensing=["These are original recipes you perform/program yourself: no copyrighted audio is delivered",
+                   "If you sample anyone else, clear the sample or replace it before release",
+                   "Keep project files and MIDI so you can prove how the loop was made"],
+        note="Free gift: loop recipes and usage plan only. It does not deliver audio files or copyrighted loops.")
+
+# --------------------------------------------------------------- Preset Pack (free)
+def preset_pack(req: PresetRequest) -> PresetResponse:
+    daw = {"ableton": "Ableton Live", "fl studio": "FL Studio", "fl": "FL Studio", "logic": "Logic Pro", "logic pro": "Logic Pro"}.get(_norm(req.daw), req.daw.title())
+    presets = [
+        "Acid Bass preset: saw oscillator, filter cutoff 450 Hz, resonance 65%, env amount 55%, decay 220 ms, drive 18%, mono below 120 Hz",
+        "Reese Bass preset: two saws detuned +/-18 cents, low-pass 900 Hz, chorus rate 0.4 Hz depth 12%, sidechain release 110 ms at 140 BPM",
+        "Lead preset: square + saw, unison 5 voices detune 14 cents, delay dotted 1/8 feedback 30%, reverb decay 1.8 s pre-delay 25 ms",
+        "Vocal preset: high-pass 80 Hz, de-esser 6.5 kHz -4 dB, comp 3:1 attack 8 ms release 90 ms, presence +2 dB at 4 kHz, delay throw 1/4",
+        "Mix bus preset: glue comp 2:1 attack 30 ms release auto 1-2 dB reduction, saturation 8%, limiter ceiling -1 dBTP for streaming",
+        "DJ FX preset: filter sweep 200 Hz -> 12 kHz over 4 bars, echo freeze 1/8, noise riser -18 dB, impact at drop",
+    ]
+    return PresetResponse(presets=presets,
+        routing=[f"In {daw}: save each preset in a user folder named POFI Free Presets / {req.genre}",
+                 "Route bass and kick to a LOW bus, vocals to VOX bus, FX returns to FX bus",
+                 "Put sidechain after EQ on bass; put limiter last on master only"],
+        tweaks=["Tune filter cutoff to the key: lower key, lower cutoff; higher key, open the filter",
+                "If it sounds harsh, cut 3-5 kHz by 2 dB before adding more reverb",
+                "Save a dry version of every preset so you can re-mix later"],
+        note="Free gift: preset recipes and exact starting values only. It does not download preset files.")
+
+# --------------------------------------------------------------- Plugin Rack (free)
+def plugin_rack(req: PluginRequest) -> PluginResponse:
+    budget = _norm(req.budget)
+    paid = budget not in ("free", "0", "no budget", "gratis")
+    recommendations = [
+        "EQ: stock DAW EQ first; upgrade only when you need dynamic EQ or linear phase",
+        "Compressor: stock compressor + one character comp for vocals and bus glue",
+        "Limiter/metering: true-peak limiter and LUFS meter are the highest-value mastering tools",
+        "Reverb/delay: one plate, one hall, one dotted delay; learn three spaces deeply",
+        "Saturation: gentle tape/console saturation on buses, 5-12% mix",
+        "Synth: one wavetable synth you know deeply beats ten synths you barely open",
+    ]
+    if paid:
+        recommendations.append(f"With budget '{req.budget}': buy in this order only after free tools are mastered")
+    return PluginResponse(recommendations=recommendations,
+        free_alternatives=["Free EQ/comp/limiter: your DAW stock plugins are enough to release music",
+                           "Free synth: Vital or Surge XT class wavetable synth",
+                           "Free saturation/reverb/delay: stock devices plus free community plugins from trusted sources only",
+                           "Free metering: DAW loudness meter or a free LUFS meter; verify true peak before export"],
+        accessories=["Closed-back headphones for tracking, open-back or monitors for mixing if the room allows",
+                     "Audio interface with clean preamp and direct monitoring; MIDI keyboard 25-49 keys",
+                     "Pop filter, shock mount, balanced cables, backup drive and labeled cable kit",
+                     "DJ controller or mixer with recording output for live sets and radio"],
+        buying_order=["1. Headphones/monitors you trust", "2. Interface + microphone chain",
+                      "3. LUFS/true-peak metering and limiter", "4. One synth + one vocal chain",
+                      "5. Only then: color plugins, sample packs and expansions"],
+        note="Free gift: plugin and accessory recommendations with free alternatives. It does not download plugins or files; buy only from official sources.")

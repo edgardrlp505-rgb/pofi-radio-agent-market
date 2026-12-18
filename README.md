@@ -162,3 +162,111 @@ event=CYCLONE FM live, city=San Francisco, genre=dubstep, vibe=acid, date=tonigh
 ```
 Compact hosted files: `hosted_compact/jingle_hook.py`,
 `hosted_compact/crowd_reader.py`, `hosted_compact/promo_writer.py`.
+
+## New sellable agents: Audition-style audio assistant team
+
+Three more agents for DJs, artists, singers and producers. They give
+exact plans, chains and starting values like an Adobe Audition assistant;
+they do **not** edit, process or master your audio file.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Mix Doctor** | Mix diagnosis by genre/problem: EQ, compression, sidechain steps | 6 credits | 8107 |
+| **POFI Vocal Chain** | Singer/rapper/host chain: gain, de-ess, EQ, comp, reverb/delay values | 6 credits | 8108 |
+| **POFI Mastering Coach** | LUFS/true-peak target by platform, mastering chain, export checklist | 7 credits | 8109 |
+
+Test prompts:
+```text
+genre=dubstep, problems=muddy low end kick and bass clash vocal buried, bpm=140
+style=singer, genre=pop, problem=harsh sibilance vocal buried, microphone=condenser
+genre=dubstep, platform=spotify, current_lufs=-10, true_peak_db=-0.2
+```
+Compact hosted files: `hosted_compact/mix_doctor.py`,
+`hosted_compact/vocal_chain.py`, `hosted_compact/mastering_coach.py`.
+
+
+## New sellable agents: production workflow team
+
+Three more agents for mastering tracks and automating production in
+FL Studio, Ableton Live and Logic Pro. They give exact plans and steps;
+they do **not** control your DAW, process audio or upload releases.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI DAW Automator** | FL Studio/Ableton/Logic templates, routing, sidechain, macros, shortcuts, automation | 7 credits | 8110 |
+| **POFI Stem Master** | Stem balance, bus processing, loudness target, stem checklist | 7 credits | 8111 |
+| **POFI Export Pipeline** | File naming, versions, formats, metadata, folders, release checklist | 5 credits | 8112 |
+
+Test prompts:
+```text
+daw=ableton, goal=vocal recording template with sidechain and export stems, genre=dubstep
+genre=dubstep, stems=drums+bass+vocals+synths+fx, platform=spotify, current_lufs=-11
+artist=DJ LOPZY, title=Lemon Juice, version=v1, genre=dubstep
+```
+Compact hosted files: `hosted_compact/daw_automator.py`,
+`hosted_compact/stem_master.py`, `hosted_compact/export_pipeline.py`.
+
+## New sellable agents: artistic team
+
+Three more agents for DJs, singers, artists and producers. They give
+honest plans and text only: no image generation and no music distribution.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Cover Director** | Cover concept, image prompt, typography, palette, formats, checklist | 5 credits | 8113 |
+| **POFI Lyric Hook** | Original hooks, verse start, structure, rhyme scheme, performance tips | 5 credits | 8114 |
+| **POFI Release Planner** | 14/30-day timeline, content plan, playlist pitch, checklist, metrics | 6 credits | 8115 |
+
+Test prompts:
+```text
+artist=DJ LOPZY, title=Lemon Juice, genre=dubstep, vibe=acid
+theme=lemon juice for your ears, style=singer, genre=dubstep, mood=acid, bpm=140
+artist=DJ LOPZY, title=Lemon Juice, genre=dubstep, days=30
+```
+Compact hosted files: `hosted_compact/cover_director.py`,
+`hosted_compact/lyric_hook.py`, `hosted_compact/release_planner.py`.
+
+## New sellable agents: autonomous assistant team
+
+A Grok-style autonomous assistant replacement with POFI improvements:
+it plans, remembers context, delegates to specialists, verifies with
+evidence and stops for human confirmation on sensitive steps. Honest
+limit: it does not control real devices, accounts or payments without a
+connected integration.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Autonomous Assistant** | Goal, plan, delegation, memory context, checklist, next action | 8 credits | 8116 |
+| **POFI Task Agent** | Command to prioritized tasks, owners, verification, risks | 6 credits | 8117 |
+| **POFI Voice Assistant** | Radio/studio/home voice intent, safe action, spoken reply | 6 credits | 8118 |
+
+Test prompts:
+```text
+goal=launch the radio show, master the track and promote the release, deadline=today
+command=prepare the show, mix the vocal and promote the release, deadline=today
+command=start the radio show and announce the surprise, context=studio
+```
+Compact hosted files: `hosted_compact/autonomous_assistant.py`,
+`hosted_compact/task_agent.py`, `hosted_compact/voice_assistant.py`.
+
+## Free gift agents: loops, presets, plugins and accessories
+
+Three free POFI gift agents for DJs, artists, singers and producers.
+Honest limit: recipes, preset values and recommendations only; they do
+not download audio loops, preset files or plugins, and deliver no
+copyrighted audio.
+
+| Agent | What it does | Price | Local port |
+|---|---|---:|---:|
+| **POFI Loop Library** | Original loop recipes by genre/BPM/key, usage, naming, licensing | Free | 8119 |
+| **POFI Preset Pack** | Synth/mix/vocal preset recipes with exact values by DAW/genre | Free | 8120 |
+| **POFI Plugin Rack** | Plugins and accessories by budget/use, with free alternatives | Free | 8121 |
+
+Test prompts:
+```text
+genre=dubstep, bpm=140, key=F minor / 4A, vibe=acid, bars=4
+daw=ableton, genre=dubstep, preset_type=synth mix vocal, vibe=acid
+budget=free, use=mixing mastering vocals, daw=ableton, level=producer
+```
+Compact hosted files: `hosted_compact/loop_library.py`,
+`hosted_compact/preset_pack.py`, `hosted_compact/plugin_rack.py`.

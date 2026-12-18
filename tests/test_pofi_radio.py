@@ -102,3 +102,142 @@ def test_new_agents_construct():
     for agente in (a4, a5, a6):
         assert agente.address.startswith("agent1")
         assert len(agente.protocols) >= 2
+
+
+def test_audio_agents_logic_and_chat():
+    from pofi_radio.chat import master_desde_texto, mix_desde_texto, vocal_desde_texto
+    from pofi_radio.logic import mastering_coach, mix_doctor, vocal_chain
+    from pofi_radio.models import MasterRequest, MixRequest, VocalRequest
+    m = mix_doctor(MixRequest(genre="dubstep", problems="muddy low end, kick and bass clash, vocal buried", bpm=140))
+    assert any("250-400 Hz" in x for x in m.eq_steps)
+    assert any("Sidechain" in x and "107 ms" in x for x in m.sidechain_steps)
+    assert "does not edit" in m.note
+    v = vocal_chain(VocalRequest(style="rapper", genre="trap", problem="harsh sibilance"))
+    assert any("De-esser" in x and "5-8 kHz" in x for x in v.chain)
+    assert any("Ad-lib" in x for x in v.chain)
+    ma = mastering_coach(MasterRequest(platform="spotify", current_lufs=-7, true_peak_db=-0.2))
+    assert "-14 LUFS" in ma.target_lufs and ma.true_peak_ceiling == "-1.0 dBTP"
+    assert len(ma.warnings) >= 2
+    assert "Mix Doctor" in mix_desde_texto("genre=dubstep, problems=muddy kick bass clash, bpm=140")
+    assert "Vocal Chain" in vocal_desde_texto("style=singer, genre=pop, problem=harsh sibilance")
+    assert "Mastering Coach" in master_desde_texto("genre=dubstep, platform=apple, current_lufs=-12, true_peak_db=-1")
+
+
+def test_audio_agents_construct():
+    from agents.mastering_coach_agent import agent as a9
+    from agents.mix_doctor_agent import agent as a7
+    from agents.vocal_chain_agent import agent as a8
+    for agente in (a7, a8, a9):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2
+
+
+
+def test_production_agents_logic_and_chat():
+    from pofi_radio.chat import daw_desde_texto, export_desde_texto, stem_desde_texto
+    from pofi_radio.logic import daw_automator, export_pipeline, stem_master
+    from pofi_radio.models import DawRequest, ExportRequest, StemRequest
+    for daw in ("fl studio", "ableton", "logic pro"):
+        d = daw_automator(DawRequest(daw=daw, goal="vocal recording template with sidechain and export stems"))
+        assert d.template and d.routing_steps and d.macros_shortcuts
+        assert "does not control" in d.note
+    assert daw_automator(DawRequest(daw="fl studio")).daw == "FL Studio"
+    assert daw_automator(DawRequest(daw="logic pro")).daw == "Logic Pro"
+    s = stem_master(StemRequest(stems="drums+bass+vocals+synths+fx", platform="spotify", current_lufs=-7))
+    assert len(s.stem_balance) == 5 and "-14 LUFS" in s.loudness_target
+    assert s.warnings and "does not process" in s.note
+    e = export_pipeline(ExportRequest(artist="DJ LOPZY", title="Lemon Juice", version="v2"))
+    assert any("DJ_LOPZY_-_Lemon_Juice_v2_MASTER" in x for x in e.file_names)
+    assert e.metadata and e.folder_structure and "does not export" in e.note
+    assert "DAW Automator" in daw_desde_texto("daw=ableton, goal=vocal template sidechain export stems, genre=dubstep")
+    assert "Stem Master" in stem_desde_texto("genre=dubstep, stems=drums+bass+vocals+fx, platform=spotify, current_lufs=-11")
+    assert "Export Pipeline" in export_desde_texto("artist=DJ LOPZY, title=Lemon Juice, version=v1, genre=dubstep")
+
+
+def test_production_agents_construct():
+    from agents.daw_automator_agent import agent as a10
+    from agents.export_pipeline_agent import agent as a12
+    from agents.stem_master_agent import agent as a11
+    for agente in (a10, a11, a12):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2
+
+
+def test_artistic_agents_logic_and_chat():
+    from pofi_radio.chat import cover_desde_texto, lyric_desde_texto, release_desde_texto
+    from pofi_radio.logic import cover_director, lyric_hook, release_planner
+    from pofi_radio.models import CoverRequest, LyricRequest, ReleaseRequest
+    c = cover_director(CoverRequest(artist="DJ LOPZY", title="Lemon Juice", genre="dubstep", vibe="acid"))
+    assert "3000x3000" in " ".join(c.formats) and "does not generate" in c.note
+    assert "no text" in c.image_prompt and c.typography and c.color_palette
+    for style in ("singer", "rapper", "dj chant"):
+        ly = lyric_hook(LyricRequest(style=style, theme="lemon juice for your ears", bpm=140))
+        assert len(ly.hook_lines) == 4 and ly.structure and ly.rhyme_scheme
+    assert "Call-and-response" in lyric_hook(LyricRequest(style="dj chant")).rhyme_scheme
+    r14 = release_planner(ReleaseRequest(days=14))
+    r30 = release_planner(ReleaseRequest(days=30))
+    assert r14.timeline[0].startswith("Day -14") and r30.timeline[0].startswith("Day -30")
+    assert "does not distribute" in r30.note and r30.pitch
+    assert "Cover Director" in cover_desde_texto("artist=DJ LOPZY, title=Lemon Juice, genre=dubstep, vibe=acid")
+    assert "Lyric Hook" in lyric_desde_texto("theme=lemon juice for your ears, style=singer, genre=dubstep, mood=acid, bpm=140")
+    assert "Release Planner" in release_desde_texto("artist=DJ LOPZY, title=Lemon Juice, genre=dubstep, days=30")
+
+
+def test_artistic_agents_construct():
+    from agents.cover_director_agent import agent as a13
+    from agents.lyric_hook_agent import agent as a14
+    from agents.release_planner_agent import agent as a15
+    for agente in (a13, a14, a15):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2
+
+def test_autonomous_assistant_agents_logic_and_chat():
+    from pofi_radio.chat import assistant_desde_texto, task_desde_texto, voice_desde_texto
+    from pofi_radio.logic import autonomous_assistant, task_agent, voice_assistant
+    from pofi_radio.models import AssistantRequest, TaskRequest, VoiceRequest
+    a = autonomous_assistant(AssistantRequest(goal="launch the radio show, master the track and promote the release"))
+    assert any("POFI Locutor" in x for x in a.delegation)
+    assert any("Mastering Coach" in x for x in a.delegation)
+    assert a.next_action and "does not control real devices" in a.note
+    t = task_agent(TaskRequest(command="prepare the show, mix the vocal and promote the release"))
+    assert len(t.tasks) == 3 and len(t.owners) == 3 and t.verification
+    v = voice_assistant(VoiceRequest(command="start the radio show and announce the surprise"))
+    assert v.intent == "radio_show_control" and not v.confirmation_required
+    s = voice_assistant(VoiceRequest(command="delete the files and pay the invoice"))
+    assert s.confirmation_required and "STOP" in s.action
+    assert "Autonomous Assistant" in assistant_desde_texto("goal=launch radio show and release promo, deadline=today")
+    assert "Task Agent" in task_desde_texto("command=prepare show and promote release, deadline=today")
+    assert "Voice Assistant" in voice_desde_texto("command=start the radio show, context=studio")
+
+def test_autonomous_assistant_agents_construct():
+    from agents.autonomous_assistant_agent import agent as a16
+    from agents.task_agent_agent import agent as a17
+    from agents.voice_assistant_agent import agent as a18
+    for agente in (a16, a17, a18):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2
+
+def test_free_gift_agents_logic_and_chat():
+    from pofi_radio.chat import loop_desde_texto, plugin_desde_texto, preset_desde_texto
+    from pofi_radio.logic import loop_library, plugin_rack, preset_pack
+    from pofi_radio.models import LoopRequest, PluginRequest, PresetRequest
+    lo = loop_library(LoopRequest(genre="dubstep", bpm=140, key="F minor / 4A", bars=4))
+    assert len(lo.recipes) == 5 and "no copyrighted audio" in " ".join(lo.licensing)
+    assert "does not deliver audio" in lo.note
+    pr = preset_pack(PresetRequest(daw="ableton", genre="dubstep"))
+    assert len(pr.presets) == 6 and "Ableton Live" in pr.routing[0]
+    assert "does not download" in pr.note
+    pl = plugin_rack(PluginRequest(budget="free"))
+    assert pl.free_alternatives and pl.accessories and pl.buying_order
+    assert "does not download" in pl.note
+    assert "Loop Library" in loop_desde_texto("genre=dubstep, bpm=140, key=F minor, bars=4")
+    assert "Preset Pack" in preset_desde_texto("daw=ableton, genre=dubstep, vibe=acid")
+    assert "Plugin Rack" in plugin_desde_texto("budget=free, daw=ableton, level=producer")
+
+def test_free_gift_agents_construct():
+    from agents.loop_library_agent import agent as a19
+    from agents.plugin_rack_agent import agent as a21
+    from agents.preset_pack_agent import agent as a20
+    for agente in (a19, a20, a21):
+        assert agente.address.startswith("agent1")
+        assert len(agente.protocols) >= 2

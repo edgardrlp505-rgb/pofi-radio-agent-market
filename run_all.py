@@ -1,4 +1,4 @@
-"""Run all 6 agents together (Bureau) for the local demo / marketplace."""
+"""Run all 21 agents together (Bureau) for the local demo / marketplace."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from uagents import Bureau
@@ -8,9 +8,24 @@ from agents.set_producer_agent import agent as productor
 from agents.jingle_hook_agent import agent as jingle
 from agents.crowd_reader_agent import agent as crowd
 from agents.promo_writer_agent import agent as promo
+from agents.mix_doctor_agent import agent as mix
+from agents.vocal_chain_agent import agent as vocal
+from agents.mastering_coach_agent import agent as master
+from agents.daw_automator_agent import agent as daw
+from agents.stem_master_agent import agent as stem
+from agents.export_pipeline_agent import agent as export
+from agents.cover_director_agent import agent as cover
+from agents.lyric_hook_agent import agent as lyric
+from agents.release_planner_agent import agent as release
+from agents.autonomous_assistant_agent import agent as assistant
+from agents.task_agent_agent import agent as tasker
+from agents.voice_assistant_agent import agent as voice
+from agents.loop_library_agent import agent as loops
+from agents.preset_pack_agent import agent as presets
+from agents.plugin_rack_agent import agent as plugins
 
 bureau = Bureau(port=8100, endpoint=["http://127.0.0.1:8100/submit"])
-for a in (trend, locutor, productor, jingle, crowd, promo):
+for a in (trend, locutor, productor, jingle, crowd, promo, mix, vocal, master, daw, stem, export, cover, lyric, release, assistant, tasker, voice, loops, presets, plugins):
     bureau.add(a)
     print(f"{a.name}: {a.address}")
 

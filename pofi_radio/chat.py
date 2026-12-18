@@ -199,3 +199,256 @@ def promo_desde_texto(texto: str) -> str:
     return (f"📣 Promo Writer\nHeadline: {r.headline}\n\n{r.promo_copy}\n\n"
             f"Social caption: {r.social_caption}\n{' '.join(r.hashtags)}\n"
             f"Surprise protected: {'yes' if r.surprise_protected else 'check'}")
+
+
+def mix_desde_texto(texto: str) -> str:
+    from .logic import mix_doctor
+    from .models import MixRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, MixRequest)
+    else:
+        kv = _kv(texto)
+        req = MixRequest(genre=kv.get("genre", "dubstep"),
+                         problems=kv.get("problems", kv.get("problem", texto)),
+                         bpm=float(kv.get("bpm", 140)),
+                         reference=kv.get("reference", ""))
+    r = mix_doctor(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🎛️ Mix Doctor" + sec("Diagnosis", r.diagnosis) + sec("EQ steps", r.eq_steps)
+            + sec("Compression", r.compression_steps) + sec("Sidechain", r.sidechain_steps)
+            + sec("Checklist", r.checklist) + f"\n\n{r.note}")
+
+
+def vocal_desde_texto(texto: str) -> str:
+    from .logic import vocal_chain
+    from .models import VocalRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, VocalRequest)
+    else:
+        kv = _kv(texto)
+        req = VocalRequest(style=kv.get("style", "singer"), genre=kv.get("genre", "pop"),
+                           problem=kv.get("problem", kv.get("problems", "harsh sibilance, vocal buried")),
+                           microphone=kv.get("microphone", kv.get("mic", "condenser")))
+    r = vocal_chain(req)
+    return ("🎤 Vocal Chain\n" + "\n".join(r.chain)
+            + "\n\nSettings:\n" + "\n".join(f"• {x}" for x in r.settings)
+            + "\n\nRecording tips:\n" + "\n".join(f"• {x}" for x in r.recording_tips)
+            + f"\n\n{r.note}")
+
+
+def master_desde_texto(texto: str) -> str:
+    from .logic import mastering_coach
+    from .models import MasterRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, MasterRequest)
+    else:
+        kv = _kv(texto)
+        req = MasterRequest(genre=kv.get("genre", "dubstep"), platform=kv.get("platform", "spotify"),
+                            current_lufs=float(kv.get("current_lufs", kv.get("lufs", -10))),
+                            true_peak_db=float(kv.get("true_peak_db", kv.get("true_peak", -0.2))))
+    r = mastering_coach(req)
+    return (f"💿 Mastering Coach\nTarget: {r.target_lufs}\nTrue-peak ceiling: {r.true_peak_ceiling}\n\n"
+            + "\n".join(r.chain)
+            + "\n\nExport checklist:\n" + "\n".join(f"• {x}" for x in r.export_checklist)
+            + "\n\nWarnings:\n" + "\n".join(f"• {x}" for x in r.warnings)
+            + f"\n\n{r.note}")
+
+
+
+def daw_desde_texto(texto: str) -> str:
+    from .logic import daw_automator
+    from .models import DawRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, DawRequest)
+    else:
+        kv = _kv(texto)
+        req = DawRequest(daw=kv.get("daw", texto), goal=kv.get("goal", "vocal recording template with sidechain and export stems"),
+                         genre=kv.get("genre", "dubstep"), level=kv.get("level", "intermediate"))
+    r = daw_automator(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return (f"🎛️ DAW Automator — {r.daw}" + sec("Template", r.template)
+            + sec("Routing", r.routing_steps) + sec("Macros & shortcuts", r.macros_shortcuts)
+            + sec("Automation", r.automation_steps) + sec("Checklist", r.checklist) + f"\n\n{r.note}")
+
+
+def stem_desde_texto(texto: str) -> str:
+    from .logic import stem_master
+    from .models import StemRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, StemRequest)
+    else:
+        kv = _kv(texto)
+        req = StemRequest(genre=kv.get("genre", "dubstep"),
+                          stems=kv.get("stems", "drums, bass, vocals, synths, fx"),
+                          platform=kv.get("platform", "spotify"),
+                          current_lufs=float(kv.get("current_lufs", kv.get("lufs", -11))))
+    r = stem_master(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🎚️ Stem Master" + sec("Stem balance", r.stem_balance)
+            + sec("Bus processing", r.bus_processing)
+            + f"\nLoudness target: {r.loudness_target}"
+            + sec("Checklist", r.checklist) + sec("Warnings", r.warnings) + f"\n\n{r.note}")
+
+
+def export_desde_texto(texto: str) -> str:
+    from .logic import export_pipeline
+    from .models import ExportRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, ExportRequest)
+    else:
+        kv = _kv(texto)
+        req = ExportRequest(artist=kv.get("artist", "DJ LOPZY"), title=kv.get("title", "Lemon Juice"),
+                            version=kv.get("version", "v1"),
+                            platforms=kv.get("platforms", "spotify, youtube, soundcloud, dj pool"),
+                            genre=kv.get("genre", "dubstep"))
+    r = export_pipeline(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🚀 Export Pipeline" + sec("File names", r.file_names) + sec("Formats", r.formats)
+            + sec("Metadata", r.metadata) + sec("Folders", r.folder_structure)
+            + sec("Release checklist", r.release_checklist) + f"\n\n{r.note}")
+
+
+def cover_desde_texto(texto: str) -> str:
+    from .logic import cover_director
+    from .models import CoverRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, CoverRequest)
+    else:
+        kv = _kv(texto)
+        req = CoverRequest(artist=kv.get("artist", "DJ LOPZY"), title=kv.get("title", "Lemon Juice"),
+                           genre=kv.get("genre", "dubstep"), vibe=kv.get("vibe", "acid"),
+                           audience=kv.get("audience", "rave and streaming listeners"),
+                           colors=kv.get("colors", "black, ultraviolet, cyan"))
+    r = cover_director(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return (f"🎨 Cover Director\nConcept: {r.concept}\n\nImage prompt:\n{r.image_prompt}"
+            + sec("Typography", r.typography) + sec("Color palette", r.color_palette)
+            + sec("Formats", r.formats) + sec("Checklist", r.checklist) + f"\n\n{r.note}")
+
+
+def lyric_desde_texto(texto: str) -> str:
+    from .logic import lyric_hook
+    from .models import LyricRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, LyricRequest)
+    else:
+        kv = _kv(texto)
+        req = LyricRequest(theme=kv.get("theme", "lemon juice for your ears"),
+                           style=kv.get("style", "singer"), genre=kv.get("genre", "dubstep"),
+                           mood=kv.get("mood", kv.get("vibe", "acid")),
+                           bpm=float(kv.get("bpm", 140)),
+                           keywords=kv.get("keywords", "surprise, bass, morning"))
+    r = lyric_hook(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("✍️ Lyric Hook" + sec("Hook", r.hook_lines) + sec("Verse start", r.verse_start)
+            + sec("Structure", r.structure) + f"\nRhyme scheme: {r.rhyme_scheme}"
+            + sec("Performance tips", r.performance_tips) + f"\n\n{r.note}")
+
+
+def release_desde_texto(texto: str) -> str:
+    from .logic import release_planner
+    from .models import ReleaseRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, ReleaseRequest)
+    else:
+        kv = _kv(texto)
+        req = ReleaseRequest(artist=kv.get("artist", "DJ LOPZY"), title=kv.get("title", "Lemon Juice"),
+                             genre=kv.get("genre", "dubstep"), days=int(kv.get("days", 30)),
+                             platforms=kv.get("platforms", "spotify, youtube, tiktok, soundcloud"),
+                             goal=kv.get("goal", "streams, saves and DJ support"))
+    r = release_planner(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("📅 Release Planner" + sec("Timeline", r.timeline) + sec("Content plan", r.content_plan)
+            + f"\n\nPitch:\n{r.pitch}" + sec("Checklist", r.checklist)
+            + sec("Metrics", r.metrics) + f"\n\n{r.note}")
+
+def assistant_desde_texto(texto: str) -> str:
+    from .logic import autonomous_assistant
+    from .models import AssistantRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, AssistantRequest)
+    else:
+        kv = _kv(texto)
+        req = AssistantRequest(goal=(__import__("re").search(r"goal\s*=\s*(.+?)(?=,\s*(?:context|constraints|deadline)\s*=|$)", texto).group(1) if "goal=" in texto else kv.get("goal", texto)), context=kv.get("context", "radio, studio and release assets ready"),
+                               constraints=kv.get("constraints", "no spoilers, ask before spending or deleting"),
+                               deadline=kv.get("deadline", "today"))
+    r = autonomous_assistant(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return (f"🤖 POFI Autonomous Assistant\nObjective: {r.objective}" + sec("Plan", r.plan)
+            + sec("Delegation", r.delegation) + sec("Memory context", r.memory_context)
+            + sec("Checklist", r.checklist) + f"\n\nNext action: {r.next_action}\n\n{r.note}")
+
+def task_desde_texto(texto: str) -> str:
+    from .logic import task_agent
+    from .models import TaskRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, TaskRequest)
+    else:
+        kv = _kv(texto)
+        req = TaskRequest(command=(__import__("re").search(r"command\s*=\s*(.+?)(?=,\s*(?:deadline|team)\s*=|$)", texto).group(1) if "command=" in texto else kv.get("command", texto)), deadline=kv.get("deadline", "today"),
+                          team=kv.get("team", "POFI specialists"))
+    r = task_agent(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("✅ POFI Task Agent" + sec("Tasks", r.tasks) + sec("Priorities", r.priorities)
+            + sec("Owners", r.owners) + sec("Verification", r.verification)
+            + sec("Risks", r.risks) + f"\n\n{r.note}")
+
+def voice_desde_texto(texto: str) -> str:
+    from .logic import voice_assistant
+    from .models import VoiceRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, VoiceRequest)
+    else:
+        kv = _kv(texto)
+        req = VoiceRequest(command=(__import__("re").search(r"command\s*=\s*(.+?)(?=,\s*(?:context|confirmed)\s*=|$)", texto).group(1) if "command=" in texto else kv.get("command", texto)), context=kv.get("context", "studio"),
+                           confirmed=kv.get("confirmed", "false").lower() in ("true", "yes", "1"))
+    r = voice_assistant(req)
+    return (f"🎙️ POFI Voice Assistant\nIntent: {r.intent}\nAction: {r.action}\n"
+            f"Safety: {r.safety}\nConfirmation required: {'yes' if r.confirmation_required else 'no'}\n"
+            f"Spoken reply: {r.spoken_reply}\n\n{r.note}")
+
+def loop_desde_texto(texto: str) -> str:
+    from .logic import loop_library
+    from .models import LoopRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, LoopRequest)
+    else:
+        kv = _kv(texto)
+        req = LoopRequest(genre=kv.get("genre", "dubstep"), bpm=float(kv.get("bpm", 140)),
+                          key=kv.get("key", "F minor / 4A"), vibe=kv.get("vibe", "acid"),
+                          instrument=kv.get("instrument", "drums, bass, synth, fx"),
+                          bars=int(kv.get("bars", 4)))
+    r = loop_library(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🔁 POFI Loop Library — FREE" + sec("Loop recipes", r.recipes) + sec("How to use", r.usage)
+            + sec("File names", r.naming) + sec("Licensing", r.licensing) + f"\n\n{r.note}")
+
+def preset_desde_texto(texto: str) -> str:
+    from .logic import preset_pack
+    from .models import PresetRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, PresetRequest)
+    else:
+        kv = _kv(texto)
+        req = PresetRequest(daw=kv.get("daw", "ableton"), genre=kv.get("genre", "dubstep"),
+                            preset_type=kv.get("preset_type", kv.get("type", "synth, mix and vocal")),
+                            vibe=kv.get("vibe", "acid"))
+    r = preset_pack(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🎛️ POFI Preset Pack — FREE" + sec("Presets", r.presets) + sec("Routing", r.routing)
+            + sec("Tweaks", r.tweaks) + f"\n\n{r.note}")
+
+def plugin_desde_texto(texto: str) -> str:
+    from .logic import plugin_rack
+    from .models import PluginRequest
+    if texto.strip().startswith("{"):
+        req = _json_req(texto, PluginRequest)
+    else:
+        kv = _kv(texto)
+        req = PluginRequest(budget=kv.get("budget", "free"), use=kv.get("use", "mixing, mastering, vocals and DJ production"),
+                            daw=kv.get("daw", "ableton"), level=kv.get("level", "producer"))
+    r = plugin_rack(req)
+    sec = lambda title, items: f"\n{title}:\n" + "\n".join(f"• {x}" for x in items)
+    return ("🧩 POFI Plugin Rack — FREE" + sec("Recommendations", r.recommendations)
+            + sec("Free alternatives", r.free_alternatives) + sec("Accessories", r.accessories)
+            + sec("Buying order", r.buying_order) + f"\n\n{r.note}")

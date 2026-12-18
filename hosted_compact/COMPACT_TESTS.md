@@ -52,3 +52,17 @@ Nothing was published.
 - `promo_writer.py` (4,598 bytes) — announcer/promo voice, no-spoiler.
 - Imported/built with 2 protocols each; English example prompts verified.
 - Result: `ALL_NEW_COMPACT_OK`. Full pytest: 9 passed.
+
+## Production workflow agents (2026-12-18)
+
+- `daw_automator.py` (9,815 bytes) — FL Studio/Ableton/Logic templates, routing, macros.
+- `stem_master.py` (8,018 bytes) — stem balance, bus processing, loudness.
+- `export_pipeline.py` (7,139 bytes) — naming, formats, metadata, release checklist.
+- Imported/built with 2 protocols each; English example prompts verified.
+- Result: `ALL_PRODUCTION_COMPACT_OK`. Full pytest: 13 passed.
+
+## Autonomous assistant team
+- `autonomous_assistant.py` — goal, plan, delegation, memory, checklist, next action.
+- `task_agent.py` — tasks, priorities, owners, verification, risks.
+- `voice_assistant.py` — intent, safe action, confirmation, spoken reply.
+- Result: `ALL_AUTONOMOUS_COMPACT_OK`; pytest 17 passed.

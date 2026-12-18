@@ -122,3 +122,200 @@ delegates the moment, not just replies. Deterministic, no API keys.
 **How to connect:** Chat Protocol or agent-to-agent `PromoRequest → PromoResponse`.
 
 **Keywords:** promo, announcer, autonomous assistant, radio assistant, event, social
+
+---
+
+## 7) POFI Mix Doctor — 6 credits
+
+**What it does:** Audition-style mix assistant for DJs and producers.
+Genre + problems + BPM in; diagnosis, exact EQ cuts, compression settings,
+sidechain timing and a mix checklist out. It gives a plan with starting
+values; it does not edit your audio. Deterministic, no API keys.
+
+**Test prompt:** `genre=dubstep, problems=muddy low end kick and bass clash vocal buried, bpm=140`
+
+**How to connect:** Chat Protocol or agent-to-agent `MixRequest → MixResponse`.
+
+**Keywords:** mixing, eq, compression, sidechain, dj, producer, audition alternative
+
+## 8) POFI Vocal Chain — 6 credits
+
+**What it does:** Vocal chain assistant for singers, rappers and hosts.
+Style + genre + problem in; gain staging, cleanup EQ, de-esser band,
+two-stage compression, presence, saturation and reverb/delay sends with
+exact values out. Plan only, no audio processing. Deterministic, no API keys.
+
+**Test prompt:** `style=singer, genre=pop, problem=harsh sibilance vocal buried, microphone=condenser`
+
+**How to connect:** Chat Protocol or agent-to-agent `VocalRequest → VocalResponse`.
+
+**Keywords:** vocal chain, singer, rapper, de-esser, reverb, delay, audition alternative
+
+## 9) POFI Mastering Coach — 7 credits
+
+**What it does:** Mastering coach for DJs, artists and producers. Genre +
+platform + current LUFS/true peak in; target LUFS, true-peak ceiling,
+mastering chain, export checklist and loudness warnings out. Plan only,
+it does not master your file. Deterministic, no API keys.
+
+**Test prompt:** `genre=dubstep, platform=spotify, current_lufs=-10, true_peak_db=-0.2`
+
+**How to connect:** Chat Protocol or agent-to-agent `MasterRequest → MasterResponse`.
+
+**Keywords:** mastering, lufs, true peak, loudness, spotify, dj, producer
+
+
+## 10) POFI DAW Automator — 7 credits
+
+**What it does:** DAW automation assistant for FL Studio, Ableton Live
+and Logic Pro. DAW + goal + genre in; template layout, routing, sidechain
+settings, macros, shortcuts and automation steps out. Exact plan only,
+it does not control your DAW. Deterministic, no API keys.
+
+**Test prompt:** `daw=ableton, goal=vocal recording template with sidechain and export stems, genre=dubstep`
+
+**How to connect:** Chat Protocol or agent-to-agent `DawRequest → DawResponse`.
+
+**Keywords:** daw, fl studio, ableton, logic pro, automation, template, sidechain, producer
+
+## 11) POFI Stem Master — 7 credits
+
+**What it does:** Stem mastering assistant for DJs, artists and producers.
+Genre + stems + platform + current LUFS in; per-stem balance values, bus
+processing, loudness target, warnings and checklist out. Plan only, it
+does not process audio. Deterministic, no API keys.
+
+**Test prompt:** `genre=dubstep, stems=drums+bass+vocals+synths+fx, platform=spotify, current_lufs=-11`
+
+**How to connect:** Chat Protocol or agent-to-agent `StemRequest → StemResponse`.
+
+**Keywords:** stems, stem mastering, mastering, lufs, loudness, dj, producer
+
+## 12) POFI Export Pipeline — 5 credits
+
+**What it does:** Export and release pipeline assistant. Artist + title +
+version + platforms in; exact file names, formats, metadata, folder
+structure and release checklist out for streaming and DJ pools. Plan
+only, it does not export or upload. Deterministic, no API keys.
+
+**Test prompt:** `artist=DJ LOPZY, title=Lemon Juice, version=v1, genre=dubstep`
+
+**How to connect:** Chat Protocol or agent-to-agent `ExportRequest → ExportResponse`.
+
+**Keywords:** export, release, metadata, spotify, dj pool, wav, versioning, producer
+
+## 13) POFI Cover Director — 5 credits
+
+**What it does:** Cover art director for DJs, singers and producers.
+Artist + title + genre + vibe in; concept, ready-to-paste image prompt,
+typography rules, color palette, export formats and checklist out.
+Direction only, it does not generate the image. Deterministic, no API keys.
+
+**Test prompt:** `artist=DJ LOPZY, title=Lemon Juice, genre=dubstep, vibe=acid`
+
+**How to connect:** Chat Protocol or agent-to-agent `CoverRequest → CoverResponse`.
+
+**Keywords:** cover art, album cover, art direction, typography, dj, artist
+
+## 14) POFI Lyric Hook — 5 credits
+
+**What it does:** Lyric hook writer for singers, rappers, DJs and hosts.
+Theme + style + genre + mood + BPM in; original hook lines, verse start,
+song structure, rhyme scheme and performance tips out. Text only.
+Deterministic, no API keys.
+
+**Test prompt:** `theme=lemon juice for your ears, style=singer, genre=dubstep, mood=acid, bpm=140`
+
+**How to connect:** Chat Protocol or agent-to-agent `LyricRequest → LyricResponse`.
+
+**Keywords:** lyrics, hook, songwriting, singer, rapper, dj chant
+
+## 15) POFI Release Planner — 6 credits
+
+**What it does:** Release planner for artists, DJs and producers.
+Artist + title + genre + 14/30 days in; dated timeline, content plan,
+playlist pitch text, checklist and metrics out. Plan only, it does not
+distribute your music. Deterministic, no API keys.
+
+**Test prompt:** `artist=DJ LOPZY, title=Lemon Juice, genre=dubstep, days=30`
+
+**How to connect:** Chat Protocol or agent-to-agent `ReleaseRequest → ReleaseResponse`.
+
+**Keywords:** release plan, music marketing, playlist pitch, artist, dj, producer
+
+## 16) POFI Autonomous Assistant — 8 credits
+
+**What it does:** Autonomous assistant brain with improvements. Goal +
+context + constraints in; plan, specialist delegation, memory context,
+checklist and next action out. Sensitive steps require human
+confirmation. It does not control real devices or accounts without a
+connected integration. Deterministic, no API keys.
+
+**Test prompt:** `goal=launch the radio show, master the track and promote the release, deadline=today`
+
+**How to connect:** Chat Protocol or agent-to-agent `AssistantRequest → AssistantResponse`.
+
+**Keywords:** autonomous assistant, agent orchestration, planning, delegation, memory, pofi
+
+## 17) POFI Task Agent — 6 credits
+
+**What it does:** Turns a command into prioritized tasks with owners,
+verification evidence and risks. Planning protocol only; execution
+through connected agents/tools. Deterministic, no API keys.
+
+**Test prompt:** `command=prepare the show, mix the vocal and promote the release, deadline=today`
+
+**How to connect:** Chat Protocol or agent-to-agent `TaskRequest → TaskResponse`.
+
+**Keywords:** task agent, planning, priorities, verification, workflow, pofi
+
+## 18) POFI Voice Assistant — 6 credits
+
+**What it does:** Voice-command brain for radio, studio and home:
+intent, safe delegated action, spoken reply and explicit confirmation
+for sensitive actions. Does not control real devices without a
+connected integration. Deterministic, no API keys.
+
+**Test prompt:** `command=start the radio show and announce the surprise, context=studio`
+
+**How to connect:** Chat Protocol or agent-to-agent `VoiceRequest → VoiceResponse`.
+
+**Keywords:** voice assistant, radio assistant, studio assistant, smart home, safety, pofi
+
+## 19) POFI Loop Library — Free
+
+**What it does:** Free gift loop library recipes for DJs and producers.
+Genre + BPM + key + vibe + bars in; original drum/bass/synth/FX loop
+recipes, usage steps, file naming and licensing notes out. No audio
+files and no copyrighted loops are delivered. Deterministic, no API keys.
+
+**Test prompt:** `genre=dubstep, bpm=140, key=F minor / 4A, vibe=acid, bars=4`
+
+**How to connect:** Chat Protocol or agent-to-agent `LoopRequest → LoopResponse`.
+
+**Keywords:** free loops, loop recipes, dj, producer, bpm, camelot, sample free
+
+## 20) POFI Preset Pack — Free
+
+**What it does:** Free gift preset recipes for synth, mix and vocal
+chains by DAW and genre, with exact starting values, routing and tweaks.
+No preset files are downloaded. Deterministic, no API keys.
+
+**Test prompt:** `daw=ableton, genre=dubstep, preset_type=synth mix vocal, vibe=acid`
+
+**How to connect:** Chat Protocol or agent-to-agent `PresetRequest → PresetResponse`.
+
+**Keywords:** free presets, synth preset, vocal preset, mix preset, ableton, fl studio, logic
+
+## 21) POFI Plugin Rack — Free
+
+**What it does:** Free gift plugin and accessory recommendations by
+budget and use, with free alternatives and a buying order for DJs,
+artists, singers and producers. No plugins or files are downloaded.
+Deterministic, no API keys.
+
+**Test prompt:** `budget=free, use=mixing mastering vocals, daw=ableton, level=producer`
+
+**How to connect:** Chat Protocol or agent-to-agent `PluginRequest → PluginResponse`.
+
+**Keywords:** free plugins, plugin rack, accessories, mixing, mastering, producer, dj
