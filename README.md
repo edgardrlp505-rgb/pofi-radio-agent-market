@@ -1,7 +1,7 @@
 # POFI Radio Agent Market 🎧🎙️🎚️
 
 **AgentVerse Winterhack (Christmas Edition)** — Track: **Agent-to-Agent Communication** (+ Content)
-By **Cyclone / DJ LOPZY** (POFI / CYCLONE FM)
+By **POFI STUDIO / DJ LOPZY** (POFI / CYCLONE FM)
 
 A marketplace of radio/DJ agents that talk to each other. Three separate
 Fetch.ai **uAgents**, each sellable on its own and combinable as a team:
